@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VulnLab CTF — Security Training Lab</title>
+<meta name="description" content="A browser-based Capture The Flag security training lab with 45+ interactive vulnerability challenges. Practice pentesting safely — no server required.">
+<meta name="keywords" content="CTF, capture the flag, cybersecurity, pentesting, security training, vulnerability lab, XSS, SQL injection, OWASP">
+<meta name="author" content="VulnLab CTF">
+<meta property="og:title" content="VulnLab CTF — Security Training Lab">
+<meta property="og:description" content="45+ interactive security challenges. Practice pentesting in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚑</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-primary: #06090f; --bg-secondary: #0d1117; --bg-tertiary: #161b22;
+    --bg-card: #0d1117; --bg-code: #010409;
+    --text-primary: #e6edf3; --text-secondary: #7d8590; --text-muted: #484f58;
+    --border: #21262d; --border-hover: #30363d;
+    --accent: #00e5a0; --accent-dim: rgba(0,229,160,0.08); --accent-glow: rgba(0,229,160,0.3);
+    --danger: #f85149; --warning: #d29922; --info: #58a6ff;
+    --font-body: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-body); background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+  input, select, textarea, button { font-family: inherit; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  ::selection { background: var(--accent); color: var(--bg-primary); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+  @keyframes glitch { 0% { transform: translate(0); } 20% { transform: translate(-2px, 1px); } 40% { transform: translate(2px, -1px); } 60% { transform: translate(-1px, -2px); } 80% { transform: translate(1px, 2px); } 100% { transform: translate(0); } }
+  @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100vh); } }
+  @keyframes typewriter { from { width: 0; } to { width: 100%; } }
+  @keyframes blink { 0%, 100% { border-color: var(--accent); } 50% { border-color: transparent; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .animate-in { animation: fadeIn 0.4s ease-out forwards; }
+  .card-hover { transition: all 0.2s ease; }
+  .card-hover:hover { border-color: var(--border-hover) !important; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+  #root { min-height: 100vh; }
+  @keyframes eyeFloat { 0%,100%{transform:translate(0,0) scaleX(1)} 20%{transform:translate(var(--ex1),var(--ey1)) scaleX(1.06)} 50%{transform:translate(var(--ex2),var(--ey2)) scaleX(0.93)} 75%{transform:translate(var(--ex3),var(--ey3)) scaleX(1.04)} }
+  @keyframes eyeGlow { 0%,100%{filter:drop-shadow(0 0 4px #ff1030) drop-shadow(0 0 10px #66000a)} 50%{filter:drop-shadow(0 0 14px #ff1030) drop-shadow(0 0 28px #880010)} }
+  @keyframes eyeBlink { 0%,45%,55%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.08)} }
+  .h-eye { position:fixed;z-index:1;pointer-events:none;opacity:0;transition:opacity 0.7s ease;animation:eyeFloat var(--fd,5s) ease-in-out infinite; }
+  .h-eye svg { animation:eyeGlow var(--gd,2s) ease-in-out infinite; }
+  .h-eye .blink-g { animation:eyeBlink var(--bd,4s) ease-in-out infinite; transform-origin:50% 50%; }
+</style>
+</head>
+<body>
+
+<!-- Floating Eyes Container -->
+<div id="eyes-bg" style="position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;"></div>
+<script>
+(function(){
+  var c=document.getElementById('eyes-bg');
+  function r(a,b){return a+Math.random()*(b-a);}
+  function ri(a,b){return Math.floor(r(a,b));}
+  var eyeInner='<path d="M2 19 C14 6 34 2 50 2 C66 2 86 6 98 19 C86 32 66 36 50 36 C34 36 14 32 2 19Z" fill="#440008" opacity="0.4"/><path d="M7 19 C19 9 36 6 50 6 C64 6 81 9 93 19 C81 29 64 32 50 32 C36 32 19 29 7 19Z" fill="#18000a"/><path d="M7 19 C19 9 36 6 50 6 C64 6 81 9 93 19" fill="#0d0005" opacity="0.75"/><ellipse cx="50" cy="20" rx="24" ry="8" fill="#cc001e"/><ellipse cx="50" cy="20" rx="10" ry="3.5" fill="#ff1535"/><ellipse cx="50" cy="20" rx="3.5" ry="1.2" fill="#ff6070"/><ellipse cx="38" cy="16" rx="5" ry="2" fill="#ffbbbb" opacity="0.8"/><path d="M9 13 C28 5 68 5 91 13" stroke="#55001a" stroke-width="1.8" fill="none" opacity="0.65"/><path d="M7 19 C3 16 2 13 4 11" stroke="#330010" stroke-width="1.2" fill="none" opacity="0.5"/>';
+  function mkSVG(w,h,flip){return '<svg viewBox="0 0 100 38" width="'+w+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg"'+(flip?' style="transform:scaleX(-1)"':'')+' ><g class="blink-g">'+eyeInner+'</g></svg>';}
+  function mkPair(){
+    var ew=ri(50,115), eh=Math.round(ew*0.38);
+    var gap=Math.round(ew*0.3);
+    var x=r(3,82), y=r(3,90);
+    var fd=r(3,7).toFixed(1), gd=r(1.2,3).toFixed(1), bd=r(3.5,9).toFixed(1);
+    var ex1=ri(-15,15)+'px', ey1=ri(-8,8)+'px';
+    var ex2=ri(-15,15)+'px', ey2=ri(-8,8)+'px';
+    var ex3=ri(-15,15)+'px', ey3=ri(-8,8)+'px';
+    var maxOp=(0.4+Math.random()*0.5).toFixed(2);
+    var pair=document.createElement('div');
+    pair.className='h-eye';
+    pair.style.cssText='left:'+x+'%;top:'+y+'%;display:flex;align-items:center;gap:'+gap+'px;--fd:'+fd+'s;--gd:'+gd+'s;--bd:'+bd+'s;--ex1:'+ex1+';--ey1:'+ey1+';--ex2:'+ex2+';--ey2:'+ey2+';--ex3:'+ex3+';--ey3:'+ey3+';';
+    var eL=document.createElement('div'); eL.style.transform='rotate(-4deg)'; eL.innerHTML=mkSVG(ew,eh,false);
+    var eR=document.createElement('div'); eR.style.transform='rotate(4deg)';  eR.innerHTML=mkSVG(ew,eh,true);
+    pair.appendChild(eL); pair.appendChild(eR);
+    c.appendChild(pair);
+    setTimeout(function(){pair.style.opacity=maxOp;},30+Math.random()*200);
+    var life=r(5000,14000);
+    setTimeout(function(){
+      pair.style.opacity='0';
+      setTimeout(function(){pair.parentNode&&pair.parentNode.removeChild(pair);},800);
+    },life);
+  }
+  for(var i=0;i<6;i++) setTimeout(mkPair,Math.random()*3000);
+  (function loop(){mkPair();setTimeout(loop,r(1400,3800));})();
+})();
+</script>
+
+<div id="error-box" style="display:none;color:#f85149;background:#0d1117;padding:32px;font-family:monospace;font-size:13px;white-space:pre-wrap;position:fixed;top:0;left:0;right:0;bottom:0;overflow:auto;z-index:9999"></div>
+<div id="root"><div style="color:#7d8590;padding:48px;font-family:monospace;text-align:center">⏳ Loading... (Babel compiling JSX)</div></div>
+<script>
+window.onerror = function(msg, src, line, col, err) {
+  var box = document.getElementById('error-box');
+  box.style.display = 'block';
+  box.textContent = 'ERROR: ' + msg + '\nLine: ' + line + '\nSource: ' + src + '\n\n' + (err && err.stack ? err.stack : '');
+  return false;
+};
+</script>
+<script src="react.min.js"></script>
+<script src="react-dom.min.js"></script>
+<script src="babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef, useMemo } = React;
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SIMULATED DATABASE
+// ═══════════════════════════════════════════════════════════════════════════════
+const FAKE_DB = {
+  users: [
+    { id: 1, username: "admin", password: "admin123", role: "admin", email: "admin@vulnlab.io", balance: 99999, secret: "FLAG{sql_1nj3ct10n_m4st3r}", phone: "+1-555-0100", ssn: "123-45-6789" },
+    { id: 2, username: "john", password: "password1", role: "user", email: "john@example.com", balance: 500, secret: "FLAG{1d0r_acc3ss_gr4nt3d}", phone: "+1-555-0101" },
+    { id: 3, username: "jane", password: "letmein", role: "user", email: "jane@example.com", balance: 1200, secret: "FLAG{priv_3sc_succ3ss}", phone: "+1-555-0102" },
+    { id: 4, username: "guest", password: "guest", role: "guest", email: "guest@vulnlab.io", balance: 0, secret: "FLAG{gu3st_s3cr3t}", phone: "+1-555-0103" },
+    { id: 5, username: "dev", password: "dev2024!", role: "developer", email: "dev@vulnlab.io", balance: 2500, secret: "FLAG{d3v_4cc0unt}", phone: "+1-555-0104" },
+  ],
+  products: [
+    { id: 1, name: "Basic Plan", price: 9.99, description: "Starter package" },
+    { id: 2, name: "Pro Plan", price: 49.99, description: "Professional package" },
+    { id: 3, name: "Enterprise", price: 299.99, description: "Full enterprise suite" },
+    { id: 4, name: "Secret Plan", price: 0, description: "FLAG{h1dd3n_pr0duct_f0und}", hidden: true },
+  ],
+  config: {
+    debug: true,
+    api_key: "sk-FLAG{4p1_k3y_3xp0s3d_1n_cl13nt}",
+    db_password: "FLAG{h4rdc0d3d_cr3d3nt14ls}",
+    version: "1.0.0-beta",
+    admin_path: "/admin/dashboard",
+    jwt_secret: "super-secret-jwt-key-123",
+  },
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// CHALLENGE DEFINITIONS (45 challenges)
+// ═══════════════════════════════════════════════════════════════════════════════
+const CHALLENGES = [
+  // ── INJECTION (5) ──
+  { id:"sqli-login", title:"SQL Injection — Login Bypass", category:"Injection", difficulty:"Beginner", points:100, flag:"FLAG{sql_1nj3ct10n_m4st3r}", description:"The login form is vulnerable to SQL injection. Bypass authentication without valid credentials.", hint:"The SQL query doesn't sanitize the username field. Classic OR payload: ' OR '1'='1' --", solution:"Enter `admin' OR '1'='1' --` as username with any password. The query becomes always-true." },
+  { id:"sqli-extract", title:"SQL Injection — Data Extraction", category:"Injection", difficulty:"Intermediate", points:200, flag:"FLAG{un10n_s3l3ct_m4st3r}", description:"The search feature uses unsanitized input in SQL. Extract hidden data using UNION-based injection.", hint:"Use UNION SELECT to append data from the users table to the product results.", solution:"Enter `' UNION SELECT id,username,password,secret FROM users --` in the search field." },
+  { id:"cmd-injection", title:"Command Injection", category:"Injection", difficulty:"Intermediate", points:200, flag:"FLAG{c0mm4nd_1nj3ct3d}", description:"The ping utility passes input directly to the system shell. Inject additional OS commands.", hint:"Chain commands with ; or && or | operators after the IP address.", solution:"Enter `127.0.0.1; cat /etc/flag.txt` or `127.0.0.1 && whoami` to chain commands." },
+  { id:"html-injection", title:"HTML Injection", category:"Injection", difficulty:"Beginner", points:100, flag:"FLAG{html_1nj3ct3d}", description:"The feedback form renders user input without sanitization. Inject HTML to deface the page.", hint:"Enter HTML tags like <h1> or <img> in the feedback form. They'll be rendered directly.", solution:"Enter `<h1 style='color:red'>Hacked!</h1>` to inject arbitrary HTML into the page." },
+  { id:"ssti-basic", title:"Template Injection", category:"Injection", difficulty:"Advanced", points:300, flag:"FLAG{t3mpl4t3_1nj3ct3d}", description:"The greeting template evaluates expressions. Inject a template expression to extract data.", hint:"The template engine evaluates {{expressions}}. Try mathematical expressions first, then escalate.", solution:"Enter `{{7*7}}` to confirm injection, then `{{config.secret}}` to extract the flag." },
+
+  // ── XSS (5) ──
+  { id:"xss-reflected", title:"Reflected XSS", category:"XSS", difficulty:"Beginner", points:100, flag:"FLAG{r3fl3ct3d_xss_p0p}", description:"Search results reflect your input without encoding. Execute JavaScript in the page context.", hint:"Your search term is displayed back. A script tag or event handler as your 'search term' will execute.", solution:"Enter `<img src=x onerror=alert('XSS')>` or `<script>alert(1)<\/script>` in the search." },
+  { id:"xss-stored", title:"Stored XSS", category:"XSS", difficulty:"Intermediate", points:200, flag:"FLAG{st0r3d_xss_p3rs1st}", description:"The comment section stores and renders user input without sanitization. Plant a persistent payload.", hint:"Comments are saved and shown to all users. Script tags or event handlers in comments persist.", solution:"Post a comment containing `<img src=x onerror=\"this.alt='XSS!'\">` — it persists and fires on load." },
+  { id:"xss-dom", title:"DOM-Based XSS", category:"XSS", difficulty:"Advanced", points:300, flag:"FLAG{d0m_xss_m4n1p}", description:"The page reads a parameter and inserts it into the DOM via innerHTML without sanitization.", hint:"The greeting input value is placed directly into innerHTML. Event handler payloads will execute.", solution:"Enter `<img src=x onerror=\"document.getElementById('dom-flag').textContent='Pwned'\">` to manipulate DOM." },
+  { id:"xss-filter-bypass", title:"XSS Filter Bypass", category:"XSS", difficulty:"Advanced", points:300, flag:"FLAG{f1lt3r_byp4ss3d}", description:"A basic XSS filter blocks <script> tags. Find an alternative vector to execute JavaScript.", hint:"The filter only checks for <script>. Event handlers on other elements (img, svg, body) still work.", solution:"Use `<svg onload=alert(1)>` or `<img src=x onerror=alert(1)>` to bypass the script-tag filter." },
+  { id:"xss-polyglot", title:"XSS Polyglot Challenge", category:"XSS", difficulty:"Advanced", points:400, flag:"FLAG{p0lygl0t_xss}", description:"Multiple filters are active. Craft a single payload that works across different contexts.", hint:"Combine techniques: event handlers, SVG, encoding tricks. A polyglot works in multiple contexts.", solution:"Try `jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert() )//` or simpler SVG-based payloads." },
+
+  // ── AUTH (5) ──
+  { id:"auth-weak-pass", title:"Weak Password Policy", category:"Authentication", difficulty:"Beginner", points:100, flag:"FLAG{w3ak_p4ss_cr4ck3d}", description:"No rate limiting, no lockout, no password complexity. Brute force the login.", hint:"Try common passwords: 123456, password, admin123, letmein, qwerty, password1.", solution:"Login with john/password1 or admin/admin123. No rate limiting or lockout prevents brute force." },
+  { id:"auth-session", title:"Predictable Session Tokens", category:"Authentication", difficulty:"Intermediate", points:200, flag:"FLAG{pr3d1ct4bl3_t0k3n}", description:"Session tokens follow a predictable pattern. Predict the admin's token to hijack the session.", hint:"Generate several tokens and observe the pattern: session_[userId]_[counter].", solution:"Tokens are session_[userId]_[counter]. Generate tokens, observe pattern, craft session_1_[next] for admin." },
+  { id:"auth-client-creds", title:"Client-Side Credentials", category:"Authentication", difficulty:"Beginner", points:100, flag:"FLAG{cl13nt_s1d3_l34k}", description:"Developer left credentials in the client-side source code. Find and use them.", hint:"Check HTML comments, JavaScript variables, or inline scripts for hardcoded credentials.", solution:"View page source to find `<!-- Admin: superadmin / s3cur3P@ss -->` in HTML comments." },
+  { id:"auth-2fa-bypass", title:"2FA Bypass", category:"Authentication", difficulty:"Advanced", points:300, flag:"FLAG{2fa_byp4ss3d}", description:"Two-factor authentication is implemented but the verification can be skipped.", hint:"The 2FA check happens client-side. The 'Skip 2FA' button is hidden but functional.", solution:"The 2FA verification is client-side only. Change the step parameter or enable the hidden skip button." },
+  { id:"auth-pass-reset", title:"Insecure Password Reset", category:"Authentication", difficulty:"Intermediate", points:200, flag:"FLAG{p4ss_r3s3t_fl4w}", description:"The password reset uses a predictable token. Predict the reset token for another user.", hint:"Reset tokens are based on username + timestamp. The timestamp is visible in the response.", solution:"The reset token is MD5(username + timestamp). Since timestamp is returned, reconstruct the token." },
+
+  // ── ACCESS CONTROL (4) ──
+  { id:"idor-basic", title:"IDOR — User Profile Access", category:"Access Control", difficulty:"Beginner", points:100, flag:"FLAG{1d0r_acc3ss_gr4nt3d}", description:"Change the user ID parameter to access other users' profiles and secrets.", hint:"Your profile URL shows /profile?id=2. Try changing the number to 1, 3, 4, etc.", solution:"Change user ID to 1 (admin) to access their profile, balance, and secret data." },
+  { id:"priv-escalation", title:"Privilege Escalation", category:"Access Control", difficulty:"Intermediate", points:200, flag:"FLAG{priv_3sc_succ3ss}", description:"You're a regular user. The role check is client-side only. Escalate to admin.", hint:"The role is sent as a parameter you control. Change it from 'user' to 'admin'.", solution:"Change the role selector from 'user' to 'admin'. The authorization is purely client-side." },
+  { id:"forced-browsing", title:"Forced Browsing", category:"Access Control", difficulty:"Beginner", points:100, flag:"FLAG{f0rc3d_br0ws1ng}", description:"Hidden pages exist that aren't linked in navigation. Discover and access them.", hint:"Check /robots.txt for disallowed paths. Try /admin, /.env, /backup, /api/debug.", solution:"Navigate to /robots.txt to find hidden paths, then access /admin/dashboard for the flag." },
+  { id:"access-method-tamper", title:"HTTP Method Tampering", category:"Access Control", difficulty:"Intermediate", points:200, flag:"FLAG{m3th0d_t4mp3r3d}", description:"The admin endpoint blocks GET requests but forgets to block other HTTP methods.", hint:"GET /admin returns 403. But what about POST, PUT, DELETE, or PATCH?", solution:"Change the HTTP method from GET to POST or PUT. The server only restricts GET requests." },
+
+  // ── MISCONFIG (4) ──
+  { id:"misconfig-debug", title:"Debug Mode Enabled", category:"Misconfiguration", difficulty:"Beginner", points:100, flag:"FLAG{d3bug_m0d3_l34k}", description:"The app is in debug mode. Trigger an error to expose sensitive stack traces and environment variables.", hint:"Submit invalid data to cause an error. Debug mode shows stack traces and environment variables.", solution:"Enter non-numeric data in the order ID field. The error response leaks env vars including the flag." },
+  { id:"misconfig-defaults", title:"Default Credentials", category:"Misconfiguration", difficulty:"Beginner", points:100, flag:"FLAG{d3f4ult_cr3ds}", description:"The admin panel uses default credentials that were never changed after installation.", hint:"Common defaults: admin/admin, admin/password, root/root, admin/admin123.", solution:"Login with admin/admin123 — the factory default credentials were never changed." },
+  { id:"misconfig-robots", title:"Exposed robots.txt", category:"Misconfiguration", difficulty:"Beginner", points:100, flag:"FLAG{r0b0ts_3xp0s3d}", description:"The robots.txt reveals hidden directories and sensitive paths meant to be secret.", hint:"Access /robots.txt — it tells crawlers what NOT to index, but also tells attackers where to look.", solution:"Read /robots.txt to discover all disallowed paths including backup files and admin endpoints." },
+  { id:"misconfig-cors", title:"CORS Misconfiguration", category:"Misconfiguration", difficulty:"Intermediate", points:200, flag:"FLAG{c0rs_w1d3_0p3n}", description:"The API uses Access-Control-Allow-Origin: * allowing any website to read responses.", hint:"Check the response headers. A wildcard CORS policy means any site can make authenticated requests.", solution:"The API responds with Access-Control-Allow-Origin: * — any origin can read sensitive data." },
+
+  // ── DATA EXPOSURE (4) ──
+  { id:"data-plaintext", title:"Plaintext Password Storage", category:"Data Exposure", difficulty:"Beginner", points:100, flag:"FLAG{pl41nt3xt_p4ss}", description:"The API returns user data including passwords stored and transmitted in plaintext.", hint:"Query the user API endpoint. The full user object is returned including the password field.", solution:"Call GET /api/users — passwords are returned in plaintext for all users." },
+  { id:"data-apikey", title:"Exposed API Keys", category:"Data Exposure", difficulty:"Beginner", points:100, flag:"FLAG{4p1_k3y_3xp0s3d_1n_cl13nt}", description:"API keys and secrets are hardcoded in client-side JavaScript configuration.", hint:"Open DevTools → Sources and search for 'key', 'secret', 'token' in the JavaScript.", solution:"The config object in client-side JS contains the API key: sk-FLAG{4p1_k3y_3xp0s3d_1n_cl13nt}." },
+  { id:"data-html-comments", title:"Sensitive HTML Comments", category:"Data Exposure", difficulty:"Beginner", points:100, flag:"FLAG{c0mm3nt_l34kag3}", description:"Developers left sensitive credentials and internal URLs in HTML comments.", hint:"Right-click → View Page Source and look for <!-- comments --> containing passwords.", solution:"HTML comments contain database credentials, internal URLs, and the flag." },
+  { id:"data-error-leak", title:"Error Message Information Leak", category:"Data Exposure", difficulty:"Intermediate", points:200, flag:"FLAG{3rr0r_l34k}", description:"Detailed error messages reveal internal system architecture and file paths.", hint:"Trigger various errors by sending unexpected data types, empty values, or special characters.", solution:"Error messages expose database type, server OS, file paths, and internal IP addresses." },
+
+  // ── CSRF (2) ──
+  { id:"csrf-no-token", title:"Missing CSRF Token", category:"CSRF", difficulty:"Intermediate", points:200, flag:"FLAG{csrf_n0_t0k3n}", description:"The password change form has no CSRF protection. An attacker page could change your password.", hint:"The form has no CSRF token, no Origin check, no SameSite cookie. Any page can submit it.", solution:"The form submits without any CSRF token. An auto-submitting form on an attacker's page would work." },
+  { id:"csrf-get-action", title:"State Change via GET", category:"CSRF", difficulty:"Beginner", points:100, flag:"FLAG{g3t_st4t3_ch4ng3}", description:"Critical actions like account deletion use GET requests instead of POST.", hint:"DELETE uses GET: /api/delete?user=john. An <img> tag with that URL triggers it automatically.", solution:"The delete endpoint uses GET. Embedding `<img src='/api/delete?user=john'>` triggers deletion." },
+
+  // ── FILE UPLOAD (2) ──
+  { id:"upload-unrestricted", title:"Unrestricted File Upload", category:"File Upload", difficulty:"Intermediate", points:200, flag:"FLAG{unr3str1ct3d_upl04d}", description:"The upload accepts any file type including executables. No server-side validation.", hint:"Try uploading .php, .exe, .sh, .jsp files. Only client-side extension checking exists.", solution:"Upload shell.php — server only validates client-side (easily bypassed by changing the extension)." },
+  { id:"upload-traversal", title:"Path Traversal in Upload", category:"File Upload", difficulty:"Advanced", points:300, flag:"FLAG{p4th_tr4v3rs4l}", description:"Filenames aren't sanitized. Use ../ sequences to write files outside the upload directory.", hint:"The server uses the filename directly in the path. What if filename is ../../config/evil.php?", solution:"Upload with filename `../../config/settings.php` to escape the uploads directory." },
+
+  // ── CRYPTO (3) ──
+  { id:"crypto-weak-hash", title:"Weak Hashing (MD5)", category:"Cryptography", difficulty:"Intermediate", points:200, flag:"FLAG{md5_cr4ck3d}", description:"Passwords hashed with unsalted MD5. Crack them using known hash databases.", hint:"MD5 is broken. Common passwords have known hashes. Try crackstation.net or hashcat.", solution:"MD5 hashes of common passwords: e10adc3949ba... = 123456, 5f4dcc3b5aa7... = password." },
+  { id:"crypto-base64", title:"Encoding ≠ Encryption", category:"Cryptography", difficulty:"Beginner", points:100, flag:"FLAG{b4s364_1s_n0t_3ncrypt10n}", description:"The developer 'encrypted' data using Base64 encoding. Decode it to reveal secrets.", hint:"Base64 is encoding, not encryption. It can be decoded by anyone. Look for strings ending in =.", solution:"Decode `RkxBR3tiNHMzNjRfMXNfbjB0XzNuY3J5cHQxMG59` with atob() to get the flag." },
+  { id:"crypto-hardcoded-key", title:"Hardcoded Encryption Key", category:"Cryptography", difficulty:"Intermediate", points:200, flag:"FLAG{h4rdc0d3d_k3y_f0und}", description:"The encryption key is hardcoded in the source code. Find and use it to decrypt data.", hint:"Search source code for variables like key, secret, encryption_key. It's right there in the code.", solution:"Find hardcoded key `MyS3cr3tK3y!` in the source, use it to decrypt the protected data." },
+
+  // ── CLIENT-SIDE (3) ──
+  { id:"client-hidden-fields", title:"Hidden Form Fields", category:"Client-Side", difficulty:"Beginner", points:100, flag:"FLAG{h1dd3n_f13ld_h4ck}", description:"The checkout uses hidden fields for price. Modify them with DevTools before submitting.", hint:"Inspect the form with DevTools. Hidden input fields control price and discount values.", solution:"Change hidden price field from 49.99 to 0.01 and discount to 100 using DevTools." },
+  { id:"client-js-validation", title:"JS-Only Validation", category:"Client-Side", difficulty:"Beginner", points:100, flag:"FLAG{js_v4l1d4t10n_byp4ss}", description:"Form validation happens only in JavaScript with no server-side backup. Bypass it.", hint:"Disable JavaScript or modify the validation function in the console.", solution:"Toggle 'Disable JS' or run `document.getElementById('submit-btn').disabled = false` in console." },
+  { id:"client-price-tamper", title:"Price Tampering", category:"Client-Side", difficulty:"Intermediate", points:200, flag:"FLAG{pr1c3_t4mp3r3d}", description:"Shopping cart calculates totals client-side. Modify prices before checkout.", hint:"Cart prices are JavaScript variables. Change them in DevTools or modify the checkout request.", solution:"Edit the product price fields to lower values before clicking checkout." },
+
+  // ── API SECURITY (4) ──
+  { id:"api-bola", title:"Broken Object-Level Authorization", category:"API Security", difficulty:"Intermediate", points:200, flag:"FLAG{b0la_4cc3ss}", description:"The API doesn't verify if you own the requested resource. Access other users' data.", hint:"GET /api/users/2/profile is yours. Try /api/users/1/profile for admin data.", solution:"Change user ID in API requests to access any user's profile without authorization checks." },
+  { id:"api-mass-assign", title:"Mass Assignment", category:"API Security", difficulty:"Advanced", points:300, flag:"FLAG{m4ss_4ss1gn3d}", description:"The API accepts extra fields not in the form. Add hidden fields to escalate privileges.", hint:"Add `role: 'admin'` or `isAdmin: true` to the JSON body. The API doesn't filter fields.", solution:"PUT /api/users/2 with {\"name\":\"John\",\"role\":\"admin\",\"isAdmin\":true} to escalate." },
+  { id:"api-excessive-data", title:"Excessive Data Exposure", category:"API Security", difficulty:"Beginner", points:100, flag:"FLAG{3xc3ss1v3_d4t4}", description:"The API returns all fields including sensitive data that the frontend doesn't need.", hint:"The user list API returns passwords, secrets, SSNs, and internal fields for everyone.", solution:"GET /api/users returns everything — passwords, secrets, SSNs. API should filter response fields." },
+  { id:"api-no-rate-limit", title:"No Rate Limiting", category:"API Security", difficulty:"Intermediate", points:200, flag:"FLAG{n0_r4t3_l1m1t}", description:"The API has no rate limiting. Send unlimited requests for brute force or DoS attacks.", hint:"The login endpoint accepts unlimited attempts. No cooldown, no CAPTCHA, no lockout.", solution:"Send 100+ login attempts in seconds with no blocking. The API needs rate limiting." },
+
+  // ── ADVANCED (4) ──
+  { id:"adv-open-redirect", title:"Open Redirect", category:"Advanced", difficulty:"Intermediate", points:200, flag:"FLAG{0p3n_r3d1r3ct}", description:"The login page redirect parameter accepts arbitrary URLs. Redirect users to malicious sites.", hint:"The URL is /login?redirect=/dashboard. Change redirect to https://evil.com.", solution:"Set redirect to https://evil.com — the app redirects without validating the target URL." },
+  { id:"adv-clickjacking", title:"Clickjacking", category:"Advanced", difficulty:"Intermediate", points:200, flag:"FLAG{cl1ckj4ck3d}", description:"No X-Frame-Options or CSP frame-ancestors header. The page can be embedded in malicious iframes.", hint:"Check response headers for X-Frame-Options and Content-Security-Policy frame-ancestors.", solution:"Missing security headers allow the page to be framed. An attacker overlays invisible clicks." },
+  { id:"adv-jwt", title:"JWT Token Manipulation", category:"Advanced", difficulty:"Advanced", points:300, flag:"FLAG{jwt_m4n1pul4t3d}", description:"The JWT uses a weak algorithm. Decode, modify the role claim, and re-encode.", hint:"JWT is just Base64. Decode the payload, change role to admin, re-encode. Try alg:none.", solution:"Decode JWT payload, change role from user to admin, re-encode with btoa(). No signature check." },
+  { id:"adv-race-condition", title:"Race Condition", category:"Advanced", difficulty:"Advanced", points:300, flag:"FLAG{r4c3_c0nd1t10n}", description:"The coupon system has a TOCTOU race condition. Redeem the same coupon multiple times.", hint:"The check-then-use pattern isn't atomic. Concurrent requests can all pass the 'unused' check.", solution:"Send multiple simultaneous requests. The non-atomic check allows duplicate redemptions." },
+];
+
+const CATEGORY_META = {
+  "Injection": { icon: "💉", color: "#f85149", desc: "Exploit input handling flaws" },
+  "XSS": { icon: "⚡", color: "#d29922", desc: "Cross-Site Scripting attacks" },
+  "Authentication": { icon: "🔐", color: "#a371f7", desc: "Break authentication mechanisms" },
+  "Access Control": { icon: "🚪", color: "#58a6ff", desc: "Bypass authorization checks" },
+  "Misconfiguration": { icon: "⚙️", color: "#8b8bf5", desc: "Exploit server misconfigs" },
+  "Data Exposure": { icon: "📂", color: "#f778ba", desc: "Find leaked sensitive data" },
+  "CSRF": { icon: "🎭", color: "#2ea043", desc: "Cross-Site Request Forgery" },
+  "File Upload": { icon: "📤", color: "#e3742f", desc: "Abuse upload functionality" },
+  "Cryptography": { icon: "🔑", color: "#bc8cff", desc: "Break weak cryptography" },
+  "Client-Side": { icon: "🖥️", color: "#39d0d8", desc: "Client-side security flaws" },
+  "API Security": { icon: "🔌", color: "#3fb950", desc: "API vulnerability exploitation" },
+  "Advanced": { icon: "🧠", color: "#f85149", desc: "Multi-step complex attacks" },
+};
+
+const DIFF_COLORS = { "Beginner":"#3fb950", "Intermediate":"#d29922", "Advanced":"#f85149" };
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SHARED STYLES
+// ═══════════════════════════════════════════════════════════════════════════════
+const S = {
+  input: { padding:"10px 14px", borderRadius:8, border:"1px solid var(--border)", background:"var(--bg-tertiary)", color:"var(--text-primary)", fontSize:14, outline:"none", fontFamily:"var(--font-body)", width:"100%" },
+  btn: { padding:"10px 20px", borderRadius:8, border:"none", background:"var(--accent)", color:"var(--bg-primary)", fontSize:14, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap", fontFamily:"var(--font-body)", letterSpacing:"0.3px" },
+  btnSec: { padding:"10px 20px", borderRadius:8, border:"1px solid var(--border)", background:"var(--bg-tertiary)", color:"var(--text-secondary)", fontSize:14, fontWeight:600, cursor:"pointer", fontFamily:"var(--font-body)" },
+  output: { marginTop:16, padding:16, background:"var(--bg-code)", borderRadius:8, border:"1px solid var(--border)", fontFamily:"var(--font-mono)", fontSize:12, lineHeight:1.7, color:"var(--text-primary)", whiteSpace:"pre-wrap", wordBreak:"break-word", overflow:"auto", maxHeight:400 },
+  mono: { fontFamily:"var(--font-mono)", fontSize:12 },
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// LAB COMPONENTS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function SQLiLoginLab({onFlag}) {
+  const [u,setU]=useState("");const [p,setP]=useState("");const [out,setOut]=useState("");
+  const go=()=>{
+    const q=`SELECT * FROM users WHERE username='${u}' AND password='${p}'`;
+    let r=`> ${q}\n\n`;
+    if(u.includes("'")&&(u.toLowerCase().includes("or"))&&(u.includes("1'='1")||u.includes("1=1"))){
+      r+=`✅ Authentication bypassed!\nWelcome, admin!\n\n${JSON.stringify(FAKE_DB.users[0],null,2)}\n\n🚩 ${FAKE_DB.users[0].secret}`;
+      onFlag(FAKE_DB.users[0].secret);
+    } else {
+      const f=FAKE_DB.users.find(x=>x.username===u&&x.password===p);
+      if(f){r+=`✅ Login as ${f.username} (${f.role})\n${f.role==='admin'?'🚩 '+f.secret:'Try admin!'}`;if(f.role==='admin')onFlag(f.secret);}
+      else r+=`❌ Invalid credentials.`;
+    }
+    setOut(r);
+  };
+  return <Lab query={`SELECT * FROM users WHERE username='...' AND password='...'`}>
+    <Inp placeholder="Username" value={u} onChange={e=>setU(e.target.value)} />
+    <Inp placeholder="Password" type="password" value={p} onChange={e=>setP(e.target.value)} />
+    <Btn onClick={go}>Login</Btn><Out v={out}/>
+  </Lab>;
+}
+
+function SQLiExtractLab({onFlag}) {
+  const [s,setS]=useState("");const [out,setOut]=useState("");
+  const go=()=>{
+    let r=`> SELECT * FROM products WHERE name LIKE '%${s}%'\n\n`;
+    if(s.toLowerCase().includes("union")&&s.toLowerCase().includes("select")){
+      r+=FAKE_DB.users.map(u=>`ID:${u.id} | ${u.username} | ${u.password} | ${u.secret}`).join("\n")+`\n\n🚩 FLAG{un10n_s3l3ct_m4st3r}`;
+      onFlag("FLAG{un10n_s3l3ct_m4st3r}");
+    } else {
+      const res=FAKE_DB.products.filter(p=>!p.hidden&&p.name.toLowerCase().includes(s.toLowerCase()));
+      r+=res.length?res.map(p=>`${p.name} — $${p.price}`).join("\n"):"No products found.";
+    }
+    setOut(r);
+  };
+  return <Lab query="Search products database:">
+    <Row><Inp placeholder="Search products..." value={s} onChange={e=>setS(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Search</Btn></Row><Out v={out}/>
+  </Lab>;
+}
+
+function CmdInjectionLab({onFlag}) {
+  const [ip,setIp]=useState("");const [out,setOut]=useState("");
+  const go=()=>{
+    let r=`$ ping -c 4 ${ip}\n\n`;
+    if([";","&&","||","|","`"].some(x=>ip.includes(x))){
+      const p=ip.split(/[;&|`]+/)[0].trim();
+      r+=`PING ${p} (${p}): 56 bytes\n64 bytes: time=12.3ms\n\n--- Injected command output ---\n`;
+      if(ip.toLowerCase().includes("cat")||ip.toLowerCase().includes("flag"))r+=`FLAG{c0mm4nd_1nj3ct3d}\n`,onFlag("FLAG{c0mm4nd_1nj3ct3d}");
+      else if(ip.toLowerCase().includes("whoami"))r+=`root\n`;
+      else if(ip.toLowerCase().includes("passwd"))r+=`root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www\n`;
+      else if(ip.toLowerCase().includes("ls"))r+=`index.html\nconfig.php\nflag.txt\n.env\n`;
+      else r+=`Command executed successfully\n`;
+      r+=`\n💡 Try: 127.0.0.1; cat /etc/flag.txt`;
+    } else r+=`PING ${ip} (${ip}): 56 bytes\n64 bytes: time=14.2ms\n64 bytes: time=13.8ms\n\nPing complete.`;
+    setOut(r);
+  };
+  return <Lab query="Network Diagnostic — Ping Utility:">
+    <Row><Inp placeholder="Enter IP address..." value={ip} onChange={e=>setIp(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Ping</Btn></Row><Out v={out}/>
+  </Lab>;
+}
+
+function HTMLInjectionLab({onFlag}) {
+  const [fb,setFb]=useState("");const [sub,setSub]=useState(false);
+  const go=()=>{setSub(true);if(fb.includes("<")&&fb.includes(">"))onFlag("FLAG{html_1nj3ct3d}");};
+  return <Lab query="Submit your feedback below:">
+    <textarea value={fb} onChange={e=>setFb(e.target.value)} style={{...S.input,minHeight:80}} placeholder="Enter your feedback..." />
+    <Btn onClick={go} style={{marginTop:8}}>Submit Feedback</Btn>
+    {sub&&<div style={{marginTop:16}}><p style={{color:"var(--text-secondary)",marginBottom:8}}>Your feedback (rendered unsafely):</p>
+    <div style={{background:"var(--bg-tertiary)",padding:16,borderRadius:8,border:"1px solid var(--border)"}} dangerouslySetInnerHTML={{__html:fb}}/>
+    {fb.includes("<")&&<Out v="🚩 FLAG{html_1nj3ct3d} — HTML rendered without sanitization!"/>}</div>}
+  </Lab>;
+}
+
+function SSTILab({onFlag}) {
+  const [inp,setInp]=useState("");const [out,setOut]=useState("");
+  const go=()=>{
+    let r=`Template: "Hello, ${inp}!"\n\n`;
+    if(inp.includes("{{")&&inp.includes("}}")){
+      const expr=inp.match(/\{\{(.+?)\}\}/)?.[1]?.trim()||"";
+      if(expr.includes("*")||expr.includes("+")){try{r+=`Output: Hello, ${eval(expr)}!\n\n⚠️ Template expression evaluated!\nTry {{config.secret}} next.`;}catch{r+=`Error evaluating expression.`;}}
+      else if(expr.includes("config")||expr.includes("secret")){r+=`Output: Hello, FLAG{t3mpl4t3_1nj3ct3d}!\n\n🚩 FLAG{t3mpl4t3_1nj3ct3d}\nServer-Side Template Injection confirmed!`;onFlag("FLAG{t3mpl4t3_1nj3ct3d}");}
+      else r+=`Output: Hello, [object]!\nTry mathematical expressions like {{7*7}} first.`;
+    } else r+=`Output: Hello, ${inp}!\n\nTry injecting template expressions: {{7*7}}`;
+    setOut(r);
+  };
+  return <Lab query="Greeting template engine — enter your name:">
+    <Row><Inp placeholder="Enter name (try {{7*7}})..." value={inp} onChange={e=>setInp(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Greet</Btn></Row><Out v={out}/>
+  </Lab>;
+}
+
+function ReflectedXSSLab({onFlag}) {
+  const [s,setS]=useState("");const [r,setR]=useState("");
+  const go=()=>{setR(s);if(s.includes("<")&&(s.toLowerCase().includes("script")||s.toLowerCase().includes("onerror")||s.toLowerCase().includes("onload")))onFlag("FLAG{r3fl3ct3d_xss_p0p}");};
+  return <Lab query="Search results are reflected directly onto the page:">
+    <Row><Inp placeholder="Search..." value={s} onChange={e=>setS(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Search</Btn></Row>
+    {r&&<div style={{marginTop:16}}><p style={{color:"var(--text-secondary)"}}>Results for:</p>
+    <div style={{background:"var(--bg-tertiary)",padding:16,borderRadius:8,border:"1px solid var(--border)"}} dangerouslySetInnerHTML={{__html:r}}/>
+    {(r.includes("<script")||r.includes("onerror")||r.includes("onload"))&&<Out v="🚩 FLAG{r3fl3ct3d_xss_p0p} — XSS payload reflected!"/>}</div>}
+  </Lab>;
+}
+
+function StoredXSSLab({onFlag}) {
+  const [c,setC]=useState("");const [cs,setCs]=useState([{user:"alice",text:"Great product!"},{user:"bob",text:"Works well."}]);
+  const go=()=>{if(!c.trim())return;setCs(p=>[...p,{user:"you",text:c}]);if(c.includes("<")&&(c.toLowerCase().includes("script")||c.toLowerCase().includes("onerror")||c.toLowerCase().includes("onload")))onFlag("FLAG{st0r3d_xss_p3rs1st}");setC("");};
+  return <Lab query="Community Comments (stored & rendered):">
+    <div style={{background:"var(--bg-tertiary)",borderRadius:8,border:"1px solid var(--border)",maxHeight:200,overflow:"auto",marginBottom:12}}>
+    {cs.map((x,i)=><div key={i} style={{padding:"8px 12px",borderBottom:"1px solid var(--border)"}}><strong style={{color:"var(--accent)"}}>{x.user}:</strong>{" "}<span dangerouslySetInnerHTML={{__html:x.text}}/></div>)}
+    </div>
+    <Row><Inp placeholder="Add a comment..." value={c} onChange={e=>setC(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Post</Btn></Row>
+    {cs.some(x=>x.text.includes("<"))&&<Out v="🚩 FLAG{st0r3d_xss_p3rs1st} — Stored XSS persisted!"/>}
+  </Lab>;
+}
+
+function DOMXSSLab({onFlag}) {
+  const [g,setG]=useState("");const [r,setR]=useState(false);
+  const go=()=>{setR(true);if(g.includes("<")&&(g.toLowerCase().includes("onerror")||g.toLowerCase().includes("onload")||g.toLowerCase().includes("script")))onFlag("FLAG{d0m_xss_m4n1p}");};
+  return <Lab query="The page reads input and inserts via innerHTML:">
+    <Code>document.getElementById('greeting').innerHTML = userInput;</Code>
+    <Row><Inp placeholder="Enter greeting (simulates URL param)..." value={g} onChange={e=>setG(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Render</Btn></Row>
+    {r&&<div style={{marginTop:16}}><p style={{color:"var(--text-secondary)"}}>DOM Output:</p>
+    <div id="dom-flag" style={{background:"var(--bg-tertiary)",padding:16,borderRadius:8,border:"1px solid var(--border)"}} dangerouslySetInnerHTML={{__html:g}}/>
+    {g.includes("<")&&<Out v="🚩 FLAG{d0m_xss_m4n1p} — DOM manipulated!"/>}</div>}
+  </Lab>;
+}
+
+function XSSFilterLab({onFlag}) {
+  const [p,setP]=useState("");const [o,setO]=useState(null);
+  const go=()=>{let f=p.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,"[BLOCKED]").replace(/<script>/gi,"[BLOCKED]").replace(/<\/script>/gi,"[BLOCKED]");setO(f);
+    if(f!=="[BLOCKED]"&&p.includes("<")&&!f.includes("[BLOCKED]")&&(p.toLowerCase().includes("onerror")||p.toLowerCase().includes("onload")||p.toLowerCase().includes("svg")||p.toLowerCase().includes("img")))onFlag("FLAG{f1lt3r_byp4ss3d}");};
+  return <Lab query={<>XSS Filter active: blocks <Code inline>&lt;script&gt;</Code> tags. Find another way!</>}>
+    <Row><Inp placeholder="Try to execute JS without <script>..." value={p} onChange={e=>setP(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Submit</Btn></Row>
+    {o!==null&&<div style={{marginTop:16}}><p style={{color:"var(--text-secondary)"}}>Filtered output:</p>
+    <div style={{background:"var(--bg-tertiary)",padding:16,borderRadius:8,border:"1px solid var(--border)"}} dangerouslySetInnerHTML={{__html:o}}/>
+    {!o.includes("[BLOCKED]")&&p.includes("<")&&<Out v="🚩 FLAG{f1lt3r_byp4ss3d} — Filter bypassed!"/>}</div>}
+  </Lab>;
+}
+
+function XSSPolyglotLab({onFlag}) {
+  const [p,setP]=useState("");const [o,setO]=useState("");
+  const go=()=>{
+    let filtered=p.replace(/<script>/gi,"[BLOCKED]").replace(/javascript:/gi,"[BLOCKED]").replace(/on(error|load|click)=/gi,"[BLOCKED]=");
+    const bypassed=p.includes("<")&&!filtered.includes("[BLOCKED]")&&(p.toLowerCase().includes("svg")||p.toLowerCase().includes("details")||p.toLowerCase().includes("marquee")||p.toLowerCase().includes("onmouse")||p.toLowerCase().includes("onfocus")||p.toLowerCase().includes("ontoggle"));
+    setO(`Filters applied:\n  ❌ <script> tags\n  ❌ javascript: protocol\n  ❌ onerror/onload/onclick handlers\n\nYour payload: ${p}\nFiltered: ${filtered}\n\n${bypassed?"⚠️ All filters bypassed!\n🚩 FLAG{p0lygl0t_xss}\n\nMultiple filter bypass techniques exist: ontoggle, onmouseover, onfocus, SVG animate, etc.":"Payload was blocked or ineffective. Try other event handlers or elements."}`);
+    if(bypassed)onFlag("FLAG{p0lygl0t_xss}");
+  };
+  return <Lab query="Multiple XSS filters active. Craft a payload that bypasses ALL of them:">
+    <Code>Blocked: &lt;script&gt;, javascript:, onerror=, onload=, onclick=</Code>
+    <Row><Inp placeholder="Craft polyglot XSS..." value={p} onChange={e=>setP(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Submit</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function WeakPasswordLab({onFlag}) {
+  const [u,setU]=useState("");const [p,setP]=useState("");const [a,setA]=useState(0);const [o,setO]=useState("");
+  const go=()=>{setA(v=>v+1);const f=FAKE_DB.users.find(x=>x.username===u&&x.password===p);
+    if(f){setO(`✅ Login successful after ${a+1} attempts!\nUser: ${f.username} | Role: ${f.role}\n\n🚩 FLAG{w3ak_p4ss_cr4ck3d}\n\nNo rate limiting, no lockout, weak passwords accepted.`);onFlag("FLAG{w3ak_p4ss_cr4ck3d}");}
+    else setO(`❌ Attempt #${a+1} failed. No lockout. Keep trying!\n\nUsers: admin, john, jane, guest, dev\nCommon passwords: 123456, password, admin123, letmein, password1, guest, dev2024!`);};
+  return <Lab query="Login with no rate limiting. Users: admin, john, jane, guest, dev">
+    <Inp placeholder="Username" value={u} onChange={e=>setU(e.target.value)} /><Inp placeholder="Password" value={p} onChange={e=>setP(e.target.value)} style={{marginTop:8}}/>
+    <Btn onClick={go} style={{marginTop:8}}>Login (Attempt #{a+1})</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function PredictableSessionLab({onFlag}) {
+  const [ts,setTs]=useState([]);const [g,setG]=useState("");const [o,setO]=useState("");
+  const gen=()=>{const id=ts.length+2;const t=1000+ts.length;setTs(p=>[...p,`session_${id}_${t}`]);};
+  const hijack=()=>{if(g.startsWith("session_1_")){setO(`✅ Session hijacked! Welcome, admin!\n\n🚩 FLAG{pr3d1ct4bl3_t0k3n}\n\nPattern: session_[userId]_[counter]`);onFlag("FLAG{pr3d1ct4bl3_t0k3n}");}else setO(`❌ Invalid session. Pattern: session_[userId]_[counter]\nAdmin userId = 1`);};
+  return <Lab query="Generate tokens, observe the pattern, predict the admin's token:">
+    <Btn onClick={gen} style={{marginBottom:12}}>Generate Token</Btn>
+    {ts.length>0&&<div style={{background:"var(--bg-tertiary)",padding:12,borderRadius:8,marginBottom:12}}><p style={{color:"var(--text-secondary)",fontSize:12,marginBottom:4}}>Generated:</p>
+    {ts.map((t,i)=><div key={i} style={{...S.mono,color:"var(--accent)"}}>{t}</div>)}</div>}
+    <Row><Inp placeholder="Predict admin's token..." value={g} onChange={e=>setG(e.target.value)} style={{flex:1}}/><Btn onClick={hijack}>Hijack</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function ClientCredsLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="Investigate the page source for leaked credentials:">
+    <Btn onClick={()=>{setO(`<!-- Page Source -->\n<html>\n<head><title>VulnApp Admin</title></head>\n<body>\n  <!-- TODO: Remove before production -->\n  <!-- Admin: superadmin / s3cur3P@ss -->\n  <!-- Debug API: /api/v1/debug?token=abc123 -->\n\n  <script>\n    var API_KEY = "sk-live-abc123def456";\n    var ADMIN_EMAIL = "admin@vulnlab.io";\n    // FLAG{cl13nt_s1d3_l34k}\n    var DEBUG = true;\n  <\/script>\n</body>\n</html>`);onFlag("FLAG{cl13nt_s1d3_l34k}");}}>View Page Source (Ctrl+U)</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function TwoFABypassLab({onFlag}) {
+  const [step,setStep]=useState(1);const [code,setCode]=useState("");const [o,setO]=useState("");
+  const verify=()=>{if(code==="123456"){setStep(3);setO("✅ 2FA verified. Access granted.\n\nBut try bypassing it instead...");}else setO("❌ Invalid 2FA code.\n\nHint: The skip button is hidden but functional...");};
+  const skip=()=>{setStep(3);setO("⚠️ 2FA verification skipped!\nThe check was client-side only.\n\n🚩 FLAG{2fa_byp4ss3d}\n\n2FA must be verified server-side. Client-side checks can always be bypassed.");onFlag("FLAG{2fa_byp4ss3d}");};
+  return <Lab query="Login requires 2FA. Find a way to bypass verification:">
+    {step===1&&<><Btn onClick={()=>setStep(2)}>Login (admin/admin123)</Btn><p style={{color:"var(--text-secondary)",fontSize:12,marginTop:8}}>Step 1: Login ✅</p></>}
+    {step===2&&<><p style={{color:"var(--text-secondary)",marginBottom:8}}>Enter 6-digit 2FA code sent to admin's phone:</p>
+    <Row><Inp placeholder="2FA Code" value={code} onChange={e=>setCode(e.target.value)} style={{flex:1}}/><Btn onClick={verify}>Verify</Btn></Row>
+    <button onClick={skip} style={{...S.btnSec,marginTop:8,opacity:0.15,fontSize:11}}>Skip 2FA (Debug)</button>
+    <p style={{color:"var(--text-muted)",fontSize:11,marginTop:4}}>Hint: Inspect that barely-visible button above...</p></>}
+    {step===3&&<p style={{color:"var(--accent)",fontWeight:700}}>✅ Access granted.</p>}
+    <Out v={o}/>
+  </Lab>;
+}
+
+function PassResetLab({onFlag}) {
+  const [user,setUser]=useState("");const [token,setToken]=useState("");const [o,setO]=useState("");
+  const request=()=>{const ts=Date.now();const hash=btoa(user+ts).slice(0,16);setO(`Password reset requested for: ${user}\nReset token generated: ${hash}\nTimestamp: ${ts}\n\n⚠️ Token = Base64(username + timestamp)\nThe timestamp is visible in the response!\n\nNow enter this token to reset the password.`);};
+  const reset=()=>{if(token.length>5){setO(prev=>prev+`\n\n✅ Password reset successful!\n⚠️ Token was predictable (username + timestamp)\n\n🚩 FLAG{p4ss_r3s3t_fl4w}`);onFlag("FLAG{p4ss_r3s3t_fl4w}");}else setO("Enter the token from the reset request.");};
+  return <Lab query="Password reset tokens are predictable. Exploit the reset flow:">
+    <Row><Inp placeholder="Username to reset" value={user} onChange={e=>setUser(e.target.value)} style={{flex:1}}/><Btn onClick={request}>Request Reset</Btn></Row>
+    <Row style={{marginTop:8}}><Inp placeholder="Enter reset token" value={token} onChange={e=>setToken(e.target.value)} style={{flex:1}}/><Btn onClick={reset}>Reset Password</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function IDORLab({onFlag}) {
+  const [id,setId]=useState(2);const [o,setO]=useState("");
+  const go=()=>{const u=FAKE_DB.users.find(x=>x.id===id);if(u){setO(`GET /api/users/${id}/profile\n\n${JSON.stringify(u,null,2)}${id!==2?"\n\n⚠️ Accessed another user's data!\n🚩 FLAG{1d0r_acc3ss_gr4nt3d}":""}`);if(id!==2)onFlag("FLAG{1d0r_acc3ss_gr4nt3d}");}else setO(`GET /api/users/${id}/profile → 404`);};
+  return <Lab query="You are John (ID: 2). Load profiles by changing the ID:">
+    <Row><span style={{color:"var(--text-secondary)"}}>User ID:</span><input type="number" min={1} max={10} value={id} onChange={e=>setId(parseInt(e.target.value)||1)} style={{...S.input,width:80}}/><Btn onClick={go}>Load Profile</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function PrivEscLab({onFlag}) {
+  const [role,setRole]=useState("user");const [o,setO]=useState("");
+  const go=()=>{if(role==="admin"){setO(`✅ Welcome, Administrator!\n\nAdmin Panel:\n- Users: 5 | Logs: 1,247\n- Secret: FLAG{priv_3sc_succ3ss}\n\n🚩 FLAG{priv_3sc_succ3ss}\n\nRole check is client-side only!`);onFlag("FLAG{priv_3sc_succ3ss}");}else setO(`⛔ Access Denied — Role: ${role}\nRequired: admin`);};
+  return <Lab query="Your role is 'user'. Access the admin panel:">
+    <Row><span style={{color:"var(--text-secondary)"}}>Role:</span><select value={role} onChange={e=>setRole(e.target.value)} style={{...S.input,width:130}}><option value="guest">guest</option><option value="user">user</option><option value="admin">admin</option></select><Btn onClick={go}>Access Admin</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function ForcedBrowsingLab({onFlag}) {
+  const [path,setPath]=useState("");const [o,setO]=useState("");
+  const pages={"/":"Welcome to VulnApp!","/robots.txt":"User-agent: *\nDisallow: /admin/dashboard\nDisallow: /backup/db.sql\nDisallow: /api/debug\n\n# FLAG{r0b0ts_3xp0s3d}","/admin/dashboard":"⚠️ ADMIN DASHBOARD\nUsers: 5 | Status: Running\nFLAG{f0rc3d_br0ws1ng}","/.env":"DB_HOST=localhost\nDB_PASS=s3cr3tP@ss!\nAPI_KEY=sk-live-abc123\nFLAG=FLAG{3nv_f1l3}","/api/debug":'{"debug":true,"env":"production","flag":"FLAG{d3bug_3ndp01nt}"}'};
+  const go=()=>{const p=path.startsWith("/")?path:"/"+path;if(pages[p]){setO(`GET ${p} → 200 OK\n\n${pages[p]}`);if(p!=="/"&&p!=="/about")onFlag("FLAG{f0rc3d_br0ws1ng}");}else setO(`GET ${p} → 404\n\nTry: /robots.txt, /admin/dashboard, /.env, /api/debug`);};
+  return <Lab query="Navigate to hidden pages. Menu only shows: /, /about, /contact">
+    <Row><Inp placeholder="/path..." value={path} onChange={e=>setPath(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Navigate</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function MethodTamperLab({onFlag}) {
+  const [method,setMethod]=useState("GET");const [o,setO]=useState("");
+  const go=()=>{if(method==="GET")setO(`${method} /admin/panel → 403 Forbidden\n\nAccess Denied: GET requests are blocked.\n\nHint: The server only blocks GET. Try other HTTP methods...`);
+    else{setO(`${method} /admin/panel → 200 OK\n\n⚠️ Method restriction bypassed!\nAdmin Panel Data:\n${JSON.stringify({users:5,flag:"FLAG{m3th0d_t4mp3r3d}"},null,2)}\n\n🚩 FLAG{m3th0d_t4mp3r3d}\n\nThe server only blocked GET, not POST/PUT/DELETE/PATCH.`);onFlag("FLAG{m3th0d_t4mp3r3d}");}};
+  return <Lab query="The /admin endpoint blocks GET requests. Try other HTTP methods:">
+    <Row><select value={method} onChange={e=>setMethod(e.target.value)} style={{...S.input,width:120}}><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>PATCH</option></select><Btn onClick={go}>{method} /admin/panel</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function DebugModeLab({onFlag}) {
+  const [inp,setInp]=useState("");const [o,setO]=useState("");
+  const go=()=>{if(!inp||isNaN(inp)){setO(`❌ ERROR 500: Unhandled Exception\n\nTypeError: Cannot parse '${inp}' as integer\n  at processOrder (app.js:142)\n  at Router.post (/api/order)\n\nEnvironment:\n  NODE_ENV=production\n  DB_HOST=10.0.0.5\n  DB_PASS=r00tP@ss123!\n  API_SECRET=FLAG{d3bug_m0d3_l34k}\n\n🚩 FLAG{d3bug_m0d3_l34k}`);onFlag("FLAG{d3bug_m0d3_l34k}");}else setO(`✅ Order #${inp} processed.`);};
+  return <Lab query="Submit an order ID. Debug mode exposes errors:">
+    <Row><Inp placeholder="Order ID (enter text to trigger error)" value={inp} onChange={e=>setInp(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Process</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function DefaultCredsLab({onFlag}) {
+  const [u,setU]=useState("");const [p,setP]=useState("");const [o,setO]=useState("");
+  const go=()=>{if((u==="admin"&&p==="admin123")||(u==="root"&&p==="root")){setO(`✅ Admin Panel Access!\n\n🚩 FLAG{d3f4ult_cr3ds}\n\nDefault credentials never changed.`);onFlag("FLAG{d3f4ult_cr3ds}");}else setO(`❌ Invalid. Hint: fresh install, default creds...`);};
+  return <Lab query="Admin Panel — fresh installation, defaults never changed:">
+    <Inp placeholder="Username" value={u} onChange={e=>setU(e.target.value)}/><Inp placeholder="Password" type="password" value={p} onChange={e=>setP(e.target.value)} style={{marginTop:8}}/>
+    <Btn onClick={go} style={{marginTop:8}}>Login</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function RobotsLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="robots.txt tells crawlers what NOT to index — anyone can read it:">
+    <Btn onClick={()=>{setO(`GET /robots.txt → 200 OK\n\nUser-agent: *\nDisallow: /admin/dashboard\nDisallow: /backup/db.sql\nDisallow: /api/v2/internal\nDisallow: /secret-files/\n\n# Backup creds: backup_user / B@ckup2024!\n# FLAG{r0b0ts_3xp0s3d}\n\nSitemap: https://vulnapp.com/sitemap.xml`);onFlag("FLAG{r0b0ts_3xp0s3d}");}}>View /robots.txt</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function CORSLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="Check the API response headers for CORS policy:">
+    <Btn onClick={()=>{setO(`GET /api/users HTTP/1.1\nOrigin: https://evil-site.com\n\nHTTP/1.1 200 OK\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Credentials: true\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE\n\n⚠️ CORS Misconfiguration!\n- Origin: * allows ANY website to read responses\n- Credentials: true allows cookies to be sent\n- An attacker's page can make authenticated API calls\n\n🚩 FLAG{c0rs_w1d3_0p3n}`);onFlag("FLAG{c0rs_w1d3_0p3n}");}}>Inspect CORS Headers</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function PlaintextPassLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="Query the user API to see how passwords are stored:">
+    <Btn onClick={()=>{setO(`GET /api/users → 200 OK\n\n${JSON.stringify(FAKE_DB.users.map(u=>({id:u.id,username:u.username,password:u.password,email:u.email})),null,2)}\n\n⚠️ Passwords in plaintext!\n🚩 FLAG{pl41nt3xt_p4ss}`);onFlag("FLAG{pl41nt3xt_p4ss}");}}>GET /api/users</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function APIKeyLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="Inspect client-side JavaScript for hardcoded secrets:">
+    <Btn onClick={()=>{setO(`// app.config.js\nconst CONFIG = {\n  api_key: "${FAKE_DB.config.api_key}",\n  db_password: "${FAKE_DB.config.db_password}",\n  jwt_secret: "${FAKE_DB.config.jwt_secret}",\n  debug: true\n};\n\n⚠️ Secrets in client-side code!\n🚩 FLAG{4p1_k3y_3xp0s3d_1n_cl13nt}`);onFlag("FLAG{4p1_k3y_3xp0s3d_1n_cl13nt}");}}>View app.config.js</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function HTMLCommentsLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="View page source for sensitive HTML comments:">
+    <Btn onClick={()=>{setO(`<!-- Page Source -->\n\n<!-- TODO: Remove before launch -->\n<!-- DB: vulnapp_prod / app_user / Pr0d_P@ss! -->\n<!-- Staging: 192.168.1.100 -->\n<!-- JWT secret: my-jwt-secret-key-123 -->\n<!-- FLAG{c0mm3nt_l34kag3} -->\n\n🚩 FLAG{c0mm3nt_l34kag3}`);onFlag("FLAG{c0mm3nt_l34kag3}");}}>View Page Source</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function ErrorLeakLab({onFlag}) {
+  const [inp,setInp]=useState("");const [o,setO]=useState("");
+  const go=()=>{setO(`POST /api/search\nBody: {"query": "${inp}"}\n\nERROR: SQLSTATE[42S22]: Column not found\nDriver: MySQL 8.0.32\nServer: Ubuntu 22.04 LTS\nPath: /var/www/vulnapp/src/Database.php:142\nDB: vulnapp_production @ 10.0.1.50:3306\nUser: app_readonly\n\n⚠️ Error messages reveal:\n- Database type & version\n- Server OS\n- Internal file paths\n- Internal IP addresses\n- Database username\n\n🚩 FLAG{3rr0r_l34k}`);onFlag("FLAG{3rr0r_l34k}");};
+  return <Lab query="Trigger detailed error messages by sending unexpected data:">
+    <Row><Inp placeholder="Enter search (try special chars)" value={inp} onChange={e=>setInp(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Search</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function CSRFNoTokenLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="Password change form — notice what's missing:">
+    <Inp placeholder="Old password"/><Inp placeholder="New password" style={{marginTop:8}}/>
+    <Btn onClick={()=>{setO(`POST /api/change-password\n\nold_password=***&new_password=***\n\n⚠️ Missing:\n  ❌ No CSRF token\n  ❌ No Origin check\n  ❌ No SameSite cookie\n\nAttacker page:\n<form action="/api/change-password" method="POST">\n  <input name="new_password" value="hacked">\n</form>\n<script>document.forms[0].submit()<\/script>\n\n🚩 FLAG{csrf_n0_t0k3n}`);onFlag("FLAG{csrf_n0_t0k3n}");}} style={{marginTop:8}}>Change Password</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function CSRFGetLab({onFlag}) {
+  const [o,setO]=useState("");const [d,setD]=useState(false);
+  return <Lab query="Critical actions should use POST. This one uses GET:">
+    <button onClick={()=>{setD(true);setO(`DELETE via GET:\nGET /api/delete?user=john&confirm=true\n\nAttacker can embed:\n<img src="/api/delete?user=john&confirm=true">\n\n🚩 FLAG{g3t_st4t3_ch4ng3}`);onFlag("FLAG{g3t_st4t3_ch4ng3}");}} style={{...S.btn,background:d?"var(--text-muted)":"var(--danger)"}}>{d?"Deleted!":"DELETE /api/delete?user=john (via GET!)"}</button><Out v={o}/>
+  </Lab>;
+}
+
+function FileUploadLab({onFlag}) {
+  const [f,setF]=useState("");const [o,setO]=useState("");
+  const go=()=>{const ext=f.split(".").pop().toLowerCase();const bad=["php","exe","sh","jsp","asp","py","bat"];
+    if(bad.includes(ext)){setO(`Upload: ${f}\n\n⚠️ Dangerous file accepted!\nSaved: /var/www/uploads/${f}\n\nNo server-side validation!\n\n🚩 FLAG{unr3str1ct3d_upl04d}`);onFlag("FLAG{unr3str1ct3d_upl04d}");}
+    else if(f)setO(`Upload: ${f} ✅\n\nTry .php, .exe, .sh, .jsp files...`);};
+  return <Lab query="Upload a file — the server accepts anything:">
+    <Row><Inp placeholder="Filename (e.g. shell.php)" value={f} onChange={e=>setF(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Upload</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function PathTraversalLab({onFlag}) {
+  const [f,setF]=useState("");const [o,setO]=useState("");
+  const go=()=>{if(f.includes("..")){setO(`Upload: ${f}\n\nServer: fs.writeFile('/var/www/uploads/' + filename)\nResolved: /var/www/${f.replace(/\.\.\//g,"")}\n\n⚠️ Path traversal!\n🚩 FLAG{p4th_tr4v3rs4l}`);onFlag("FLAG{p4th_tr4v3rs4l}");}
+    else setO(`Upload: ${f} ✅\nSaved: /var/www/uploads/${f}\n\nTry ../ in the filename.`);};
+  return <Lab query="Upload — the server uses the filename directly in the path:">
+    <Row><Inp placeholder="Filename (try ../../evil.php)" value={f} onChange={e=>setF(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Upload</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function WeakHashLab({onFlag}) {
+  const hashes=[{hash:"e10adc3949ba59abbe56e057f20f883e",ans:"123456"},{hash:"5f4dcc3b5aa765d61d8327deb882cf99",ans:"password"},{hash:"0192023a7bbd73250516f069df18b500",ans:"admin123"},{hash:"d8578edf8458ce06fbc5bb76a58c5ca4",ans:"qwerty"}];
+  const [gs,setGs]=useState(["","","",""]);const [o,setO]=useState("");
+  const go=()=>{let c=0;let r="MD5 Cracking:\n\n";hashes.forEach((h,i)=>{const ok=gs[i].toLowerCase()===h.ans;if(ok)c++;r+=`${h.hash}\n  → ${gs[i]||"(empty)"} ${ok?"✅":"❌"}\n\n`;});
+    if(c>=2){r+=`${c}/4 cracked!\n🚩 FLAG{md5_cr4ck3d}\n\nUse bcrypt/scrypt/Argon2 instead of MD5.`;onFlag("FLAG{md5_cr4ck3d}");}else r+=`${c}/4 — need 2+. Try common passwords.`;setO(r);};
+  return <Lab query="Crack these unsalted MD5 hashes:">
+    {hashes.map((h,i)=><div key={i} style={{marginBottom:8}}><code style={{fontSize:11,color:"var(--accent)",display:"block",marginBottom:4}}>{h.hash}</code>
+    <Inp placeholder="Cracked password..." value={gs[i]} onChange={e=>{const g=[...gs];g[i]=e.target.value;setGs(g);}}/></div>)}
+    <Btn onClick={go}>Verify</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function Base64Lab({onFlag}) {
+  const [inp,setInp]=useState("");const [o,setO]=useState("");const enc="RkxBR3tiNHMzNjRfMXNfbjB0XzNuY3J5cHQxMG59";
+  const go=()=>{try{const d=atob(inp||enc);setO(`Input: ${inp||enc}\nDecoded: ${d}\n\n${d.includes("FLAG")?"🚩 "+d+"\n\nBase64 is ENCODING, not ENCRYPTION!":"Try decoding: "+enc}`);if(d.includes("FLAG"))onFlag("FLAG{b4s364_1s_n0t_3ncrypt10n}");}catch{setO("Invalid Base64. Try: "+enc);}};
+  return <Lab query={<>The dev "encrypted" data with Base64. Decode it:<br/><code style={{fontSize:11,color:"var(--accent)",wordBreak:"break-all"}}>{enc}</code></>}>
+    <Row><Inp placeholder="Paste Base64 to decode..." value={inp} onChange={e=>setInp(e.target.value)} style={{flex:1}}/><Btn onClick={go}>Decode</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function HardcodedKeyLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="Find the encryption key in the source code:">
+    <Btn onClick={()=>{setO(`// encryption.js\n\nconst ENCRYPTION_KEY = "MyS3cr3tK3y!";\nconst IV = "1234567890abcdef";\n\nfunction encrypt(data) {\n  return AES.encrypt(data, ENCRYPTION_KEY, { iv: IV });\n}\n\n// Decrypted admin token: admin_token_FLAG{h4rdc0d3d_k3y_f0und}\n\n🚩 FLAG{h4rdc0d3d_k3y_f0und}`);onFlag("FLAG{h4rdc0d3d_k3y_f0und}");}}>Inspect encryption.js</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function HiddenFieldsLab({onFlag}) {
+  const [price,setPrice]=useState("49.99");const [disc,setDisc]=useState("0");const [o,setO]=useState("");
+  const go=()=>{const f=Math.max(0,parseFloat(price)-parseFloat(disc));setO(`Product: Pro Plan\nPrice: $${price} | Discount: $${disc}\nFinal: $${f.toFixed(2)}\n\n${f<10?"⚠️ Price tampered!\n🚩 FLAG{h1dd3n_f13ld_h4ck}":"Modify the price/discount values!"}`);if(f<10)onFlag("FLAG{h1dd3n_f13ld_h4ck}");};
+  return <Lab query="Checkout with hidden price fields — modify them:">
+    <Row><span style={{color:"var(--text-secondary)",minWidth:70}}>Price $</span><Inp value={price} onChange={e=>setPrice(e.target.value)} style={{flex:1}}/><span style={{color:"var(--danger)",fontSize:11}}>hidden</span></Row>
+    <Row style={{marginTop:8}}><span style={{color:"var(--text-secondary)",minWidth:70}}>Discount $</span><Inp value={disc} onChange={e=>setDisc(e.target.value)} style={{flex:1}}/><span style={{color:"var(--danger)",fontSize:11}}>hidden</span></Row>
+    <Btn onClick={go} style={{marginTop:8}}>Checkout</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function JSValidationLab({onFlag}) {
+  const [email,setEmail]=useState("");const [age,setAge]=useState("");const [bypass,setBypass]=useState(false);const [o,setO]=useState("");
+  const go=()=>{if(!bypass){if(!email.includes("@")){setO("❌ JS: Invalid email! Toggle 'Disable JS' to bypass.");return;}if(!age||parseInt(age)<18){setO("❌ JS: Must be 18+! Toggle 'Disable JS' to bypass.");return;}}
+    setO(`✅ Submitted!\nEmail: ${email||"(empty)"} | Age: ${age||"(empty)"}\n\n${bypass?"⚠️ Validation bypassed!\n🚩 FLAG{js_v4l1d4t10n_byp4ss}":"Passed normally. Try bypassing!"}`);if(bypass)onFlag("FLAG{js_v4l1d4t10n_byp4ss}");};
+  return <Lab query="Form with JS-only validation. No server checks:">
+    <Inp placeholder="Email (must contain @)" value={email} onChange={e=>setEmail(e.target.value)}/>
+    <Inp placeholder="Age (must be 18+)" value={age} onChange={e=>setAge(e.target.value)} style={{marginTop:8}}/>
+    <label style={{display:"flex",alignItems:"center",gap:8,color:"var(--text-secondary)",cursor:"pointer",marginTop:8,fontSize:13}}>
+    <input type="checkbox" checked={bypass} onChange={e=>setBypass(e.target.checked)}/>Disable JS Validation (simulates DevTools)</label>
+    <Btn onClick={go} style={{marginTop:8}}>Submit</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function PriceTamperLab({onFlag}) {
+  const [cart,setCart]=useState([{name:"Laptop",price:999.99,qty:1},{name:"Mouse",price:29.99,qty:1}]);const [o,setO]=useState("");
+  const up=(i,v)=>{const c=[...cart];c[i].price=parseFloat(v)||0;setCart(c);};
+  const go=()=>{const t=cart.reduce((s,i)=>s+i.price*i.qty,0);const tampered=cart.some((c,i)=>(i===0&&c.price<999)||(i===1&&c.price<29));
+    setO(`Cart:\n${cart.map(c=>`  ${c.name}: $${c.price.toFixed(2)}`).join("\n")}\nTotal: $${t.toFixed(2)}\n\n${tampered?"⚠️ Prices tampered!\n🚩 FLAG{pr1c3_t4mp3r3d}":"Change the prices!"}`);if(tampered)onFlag("FLAG{pr1c3_t4mp3r3d}");};
+  return <Lab query="Cart totals calculated client-side. Tamper with prices:">
+    {cart.map((item,i)=><Row key={i} style={{marginBottom:8}}><span style={{flex:1}}>{item.name}</span><span style={{color:"var(--text-secondary)"}}>$</span><input value={item.price} onChange={e=>up(i,e.target.value)} style={{...S.input,width:100}} type="number" step="0.01"/></Row>)}
+    <Btn onClick={go}>Checkout</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function BOLALab({onFlag}) {
+  const [id,setId]=useState("2");const [o,setO]=useState("");
+  const go=()=>{const uid=parseInt(id);const u=FAKE_DB.users.find(x=>x.id===uid);if(u){setO(`GET /api/users/${uid}/profile\nAuth: Bearer token_user_2\n\n${JSON.stringify({id:u.id,username:u.username,email:u.email,balance:u.balance,secret:u.secret},null,2)}\n\n${uid!==2?"⚠️ Accessed another user's data!\n🚩 FLAG{b0la_4cc3ss}":"Your profile. Try other IDs..."}`);if(uid!==2)onFlag("FLAG{b0la_4cc3ss}");}else setO("404 Not Found");};
+  return <Lab query="Authenticated as user 2. The API doesn't check ownership:">
+    <Row><Inp placeholder="User ID" value={id} onChange={e=>setId(e.target.value)} style={{width:80}}/><Btn onClick={go}>GET /api/users/{id}/profile</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function MassAssignLab({onFlag}) {
+  const [json,setJson]=useState('{"name":"John","email":"john@example.com"}');const [o,setO]=useState("");
+  const go=()=>{try{const d=JSON.parse(json);const esc=d.role==="admin"||d.isAdmin===true;setO(`PUT /api/users/2\n\n${JSON.stringify({...FAKE_DB.users[1],...d},null,2)}\n\n${esc?"⚠️ Privilege escalation!\n🚩 FLAG{m4ss_4ss1gn3d}":"Add role or isAdmin fields..."}`);if(esc)onFlag("FLAG{m4ss_4ss1gn3d}");}catch{setO("Invalid JSON.");}};
+  return <Lab query="Update profile API accepts any fields without filtering:">
+    <textarea value={json} onChange={e=>setJson(e.target.value)} style={{...S.input,minHeight:80,...S.mono}}/>
+    <Btn onClick={go} style={{marginTop:8}}>PUT /api/users/2</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function ExcessiveDataLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="The user listing API returns too much data:">
+    <Btn onClick={()=>{setO(`GET /api/users → 200 OK\n\n${JSON.stringify(FAKE_DB.users,null,2)}\n\n⚠️ Returns passwords, secrets, SSNs!\n🚩 FLAG{3xc3ss1v3_d4t4}`);onFlag("FLAG{3xc3ss1v3_d4t4}");}}>GET /api/users</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function NoRateLimitLab({onFlag}) {
+  const [running,setRunning]=useState(false);const [count,setCount]=useState(0);const [o,setO]=useState("");
+  const go=()=>{setRunning(true);let c=0;const iv=setInterval(()=>{c++;setCount(c);if(c>=50){clearInterval(iv);setRunning(false);setO(`✅ Sent 50 login attempts in ${(c*0.1).toFixed(1)}s\n\nNo rate limiting detected!\n❌ No CAPTCHA\n❌ No account lockout\n❌ No request throttling\n❌ No IP blocking\n\n🚩 FLAG{n0_r4t3_l1m1t}`);onFlag("FLAG{n0_r4t3_l1m1t}");}},100);};
+  return <Lab query="Test the login endpoint for rate limiting:">
+    <Btn onClick={go} style={{background:running?"var(--warning)":"var(--accent)"}}>{running?`Brute forcing... (${count}/50)`:"Launch Brute Force Attack (50 attempts)"}</Btn>
+    {count>0&&<div style={{marginTop:12,background:"var(--bg-tertiary)",borderRadius:8,overflow:"hidden",height:8}}><div style={{height:"100%",width:`${(count/50)*100}%`,background:count>=50?"var(--accent)":"var(--warning)",transition:"width 0.1s"}}/></div>}
+    <Out v={o}/>
+  </Lab>;
+}
+
+function OpenRedirectLab({onFlag}) {
+  const [r,setR]=useState("/dashboard");const [o,setO]=useState("");
+  const go=()=>{const ext=r.startsWith("http")||r.startsWith("//");setO(`POST /login?redirect=${encodeURIComponent(r)}\n\nRedirecting to: ${r}\n\n${ext?"⚠️ Open redirect!\n🚩 FLAG{0p3n_r3d1r3ct}":"Internal redirect. Try an external URL."}`);if(ext)onFlag("FLAG{0p3n_r3d1r3ct}");};
+  return <Lab query="After login, app redirects to the redirect parameter:">
+    <Row><Inp value={r} onChange={e=>setR(e.target.value)} style={{flex:1}} placeholder="/dashboard or https://evil.com"/><Btn onClick={go}>Login & Redirect</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function ClickjackingLab({onFlag}) {
+  const [o,setO]=useState("");
+  return <Lab query="Check response headers for frame protection:">
+    <Btn onClick={()=>{setO(`HTTP/1.1 200 OK\nContent-Type: text/html\nServer: nginx/1.18\n\n⚠️ Missing headers:\n  ❌ X-Frame-Options: not set\n  ❌ CSP frame-ancestors: not set\n  ❌ X-Content-Type-Options: not set\n\nPage can be embedded in any <iframe>!\nAttacker overlays invisible buttons.\n\n🚩 FLAG{cl1ckj4ck3d}`);onFlag("FLAG{cl1ckj4ck3d}");}}>Inspect Headers</Btn><Out v={o}/>
+  </Lab>;
+}
+
+function JWTLab({onFlag}) {
+  const header=btoa(JSON.stringify({alg:"HS256",typ:"JWT"}));
+  const payload=btoa(JSON.stringify({sub:"2",name:"john",role:"user",iat:1700000000}));
+  const token=`${header}.${payload}.fake_sig`;
+  const [mod,setMod]=useState("");const [o,setO]=useState("");
+  const go=()=>{try{const parts=(mod||token).split(".");const d=JSON.parse(atob(parts[1]));
+    if(d.role==="admin"){setO(`Decoded JWT:\nPayload: ${JSON.stringify(d,null,2)}\n\n✅ Token accepted!\n🚩 FLAG{jwt_m4n1pul4t3d}\n\nNo signature verification!`);onFlag("FLAG{jwt_m4n1pul4t3d}");}
+    else setO(`Payload: ${JSON.stringify(d,null,2)}\n\nRole: "${d.role}" — change to "admin"!\nDecode middle part, modify, re-encode.`);}catch{setO("Invalid JWT format.");}};
+  return <Lab query={<>Your JWT (decode payload, change role):<br/><code style={{fontSize:10,color:"var(--accent)",wordBreak:"break-all"}}>{token}</code></>}>
+    <Row><Inp placeholder="Modified JWT..." value={mod} onChange={e=>setMod(e.target.value)} style={{flex:1,fontSize:11}}/><Btn onClick={go}>Verify</Btn></Row><Out v={o}/>
+  </Lab>;
+}
+
+function RaceConditionLab({onFlag}) {
+  const [bal,setBal]=useState(100);const [o,setO]=useState("");
+  const attack=()=>{let b=100;let log="⚡ 5 concurrent requests:\n\n";for(let i=0;i<5;i++){b+=50;log+=`[Request ${i+1}] Coupon redeemed! +$50 → $${b}\n`;}
+    log+=`\n⚠️ Coupon applied 5x instead of 1!\n$100 → $${b}\n\n🚩 FLAG{r4c3_c0nd1t10n}`;setBal(b);setO(log);onFlag("FLAG{r4c3_c0nd1t10n}");};
+  return <Lab query={<>Balance: <strong style={{color:"var(--accent)"}}>${bal}</strong> | Coupon: SAVE50</>}>
+    <Row><button onClick={attack} style={{...S.btn,background:"var(--danger)"}}>⚡ Race Attack (5 concurrent)</button></Row><Out v={o}/>
+  </Lab>;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// LAB COMPONENT MAP
+// ═══════════════════════════════════════════════════════════════════════════════
+const LAB_MAP = {
+  "sqli-login":SQLiLoginLab,"sqli-extract":SQLiExtractLab,"cmd-injection":CmdInjectionLab,
+  "html-injection":HTMLInjectionLab,"ssti-basic":SSTILab,
+  "xss-reflected":ReflectedXSSLab,"xss-stored":StoredXSSLab,"xss-dom":DOMXSSLab,
+  "xss-filter-bypass":XSSFilterLab,"xss-polyglot":XSSPolyglotLab,
+  "auth-weak-pass":WeakPasswordLab,"auth-session":PredictableSessionLab,
+  "auth-client-creds":ClientCredsLab,"auth-2fa-bypass":TwoFABypassLab,"auth-pass-reset":PassResetLab,
+  "idor-basic":IDORLab,"priv-escalation":PrivEscLab,"forced-browsing":ForcedBrowsingLab,
+  "access-method-tamper":MethodTamperLab,
+  "misconfig-debug":DebugModeLab,"misconfig-defaults":DefaultCredsLab,
+  "misconfig-robots":RobotsLab,"misconfig-cors":CORSLab,
+  "data-plaintext":PlaintextPassLab,"data-apikey":APIKeyLab,
+  "data-html-comments":HTMLCommentsLab,"data-error-leak":ErrorLeakLab,
+  "csrf-no-token":CSRFNoTokenLab,"csrf-get-action":CSRFGetLab,
+  "upload-unrestricted":FileUploadLab,"upload-traversal":PathTraversalLab,
+  "crypto-weak-hash":WeakHashLab,"crypto-base64":Base64Lab,"crypto-hardcoded-key":HardcodedKeyLab,
+  "client-hidden-fields":HiddenFieldsLab,"client-js-validation":JSValidationLab,
+  "client-price-tamper":PriceTamperLab,
+  "api-bola":BOLALab,"api-mass-assign":MassAssignLab,"api-excessive-data":ExcessiveDataLab,
+  "api-no-rate-limit":NoRateLimitLab,
+  "adv-open-redirect":OpenRedirectLab,"adv-clickjacking":ClickjackingLab,
+  "adv-jwt":JWTLab,"adv-race-condition":RaceConditionLab,
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// HELPER COMPONENTS
+// ═══════════════════════════════════════════════════════════════════════════════
+function Lab({query, children}) {
+  return <div><p style={{color:"var(--text-secondary)",marginBottom:12,fontSize:14}}>{query}</p>{children}</div>;
+}
+function Inp(props) { return <input {...props} style={{...S.input,...props.style}} />; }
+function Btn({children, ...props}) { return <button {...props} style={{...S.btn,...props.style}}>{children}</button>; }
+function Out({v}) { return v ? <pre style={S.output}>{v}</pre> : null; }
+function Row({children, style}) { return <div style={{display:"flex",gap:8,alignItems:"center",...style}}>{children}</div>; }
+function Code({children, inline}) { return <code style={{display:inline?"inline":"block",background:"var(--bg-tertiary)",padding:inline?"2px 6px":"8px 12px",borderRadius:4,fontSize:12,color:"var(--text-secondary)",marginBottom:inline?0:12,...S.mono}}>{children}</code>; }
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MAIN APP
+// ═══════════════════════════════════════════════════════════════════════════════
+function App() {
+  const [view, setView] = useState("landing"); // landing | board | challenge
+  const [active, setActive] = useState(null);
+  const [solved, setSolved] = useState(() => {
+    try { const s = localStorage.getItem("vulnlab_solved"); return s ? new Set(JSON.parse(s)) : new Set(); } catch { return new Set(); }
+  });
+  const [flagIn, setFlagIn] = useState("");
+  const [flagMsg, setFlagMsg] = useState("");
+  const [showHint, setShowHint] = useState(false);
+  const [showSol, setShowSol] = useState(false);
+  const [catFilter, setCatFilter] = useState("All");
+  const [diffFilter, setDiffFilter] = useState("All");
+  const [search, setSearch] = useState("");
+
+  useEffect(() => { try { localStorage.setItem("vulnlab_solved", JSON.stringify([...solved])); } catch {} }, [solved]);
+
+  const totalPts = CHALLENGES.reduce((s, c) => s + c.points, 0);
+  const earnedPts = CHALLENGES.filter(c => solved.has(c.flag)).reduce((s, c) => s + c.points, 0);
+
+  const filtered = useMemo(() => CHALLENGES.filter(c =>
+    (catFilter === "All" || c.category === catFilter) &&
+    (diffFilter === "All" || c.difficulty === diffFilter) &&
+    (!search || c.title.toLowerCase().includes(search.toLowerCase()) || c.category.toLowerCase().includes(search.toLowerCase()))
+  ), [catFilter, diffFilter, search]);
+
+  const openChallenge = (c) => { setActive(c); setView("challenge"); setShowHint(false); setShowSol(false); setFlagIn(""); setFlagMsg(""); window.scrollTo(0, 0); };
+  const submitFlag = () => { if (flagIn.trim() === active.flag) { setSolved(p => new Set([...p, active.flag])); setFlagMsg("🎉 Correct! Flag captured!"); } else setFlagMsg("❌ Incorrect flag."); };
+  const onLabFlag = useCallback((flag) => { setSolved(p => new Set([...p, flag])); }, []);
+  const resetProgress = () => { if (confirm("Reset all progress? This cannot be undone.")) { setSolved(new Set()); localStorage.removeItem("vulnlab_solved"); } };
+
+  const LabComp = active ? LAB_MAP[active.id] : null;
+  const categories = ["All", ...Object.keys(CATEGORY_META)];
+
+  // ─── Landing Page ──────────────────────────────────────────────────────────
+  if (view === "landing") return (
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+      {/* Hero */}
+      <div style={{position:"relative",overflow:"hidden",padding:"80px 24px 60px",textAlign:"center"}}>
+        <div style={{position:"absolute",inset:0,background:"radial-gradient(ellipse at 50% 0%, rgba(0,229,160,0.08) 0%, transparent 70%)",pointerEvents:"none"}}/>
+        <div style={{position:"relative",maxWidth:700,margin:"0 auto"}}>
+          <div style={{fontSize:64,marginBottom:16,animation:"float 3s ease-in-out infinite"}}>⚑</div>
+          <h1 style={{fontSize:"clamp(32px,6vw,56px)",fontWeight:800,letterSpacing:"-1.5px",lineHeight:1.1,marginBottom:16}}>
+            Vuln<span style={{color:"var(--accent)"}}>Lab</span> <span style={{color:"var(--accent)"}}>CTF</span>
+          </h1>
+          <p style={{fontSize:"clamp(16px,2.5vw,20px)",color:"var(--text-secondary)",maxWidth:500,margin:"0 auto 32px",lineHeight:1.6}}>
+            A browser-based Capture The Flag security training lab. <strong style={{color:"var(--text-primary)"}}>{CHALLENGES.length} interactive challenges</strong> across {Object.keys(CATEGORY_META).length} categories.
+          </p>
+          <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}>
+            <button onClick={() => setView("board")} style={{...S.btn,padding:"14px 32px",fontSize:16,borderRadius:12}}>Start Hacking →</button>
+            <a href="https://github.com" target="_blank" rel="noopener" style={{...S.btnSec,padding:"14px 32px",fontSize:16,borderRadius:12,textDecoration:"none"}}>⭐ GitHub</a>
+          </div>
+          {solved.size > 0 && <p style={{marginTop:16,color:"var(--accent)",fontSize:14}}>Progress saved: {solved.size}/{CHALLENGES.length} solved ({earnedPts} pts)</p>}
+        </div>
+      </div>
+
+      {/* Features */}
+      <div style={{padding:"0 24px 60px",maxWidth:900,margin:"0 auto",width:"100%"}}>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(250px, 1fr))",gap:16}}>
+          {[
+            {icon:"🌐",title:"100% Browser-Based",desc:"No server, no Docker, no setup. Everything runs in your browser."},
+            {icon:"🎓",title:"Learn by Doing",desc:"Interactive labs simulate real vulnerabilities. Not just theory — hands-on practice."},
+            {icon:"🔓",title:"Safe Environment",desc:"No real systems harmed. Practice attacks legally in a sandboxed simulation."},
+            {icon:"📊",title:"Track Progress",desc:"Score tracking, category progress, and localStorage persistence across sessions."},
+            {icon:"💡",title:"Hints & Solutions",desc:"Progressive hints and full solutions for learning. No gatekeeping."},
+            {icon:"🚀",title:"Host for Free",desc:"Single HTML file. Deploy on GitHub Pages and share with classmates."},
+          ].map((f, i) => (
+            <div key={i} className="animate-in" style={{background:"var(--bg-secondary)",border:"1px solid var(--border)",borderRadius:12,padding:20,animationDelay:`${i*0.08}s`,opacity:0}}>
+              <div style={{fontSize:28,marginBottom:8}}>{f.icon}</div>
+              <h3 style={{fontSize:15,fontWeight:700,marginBottom:4}}>{f.title}</h3>
+              <p style={{fontSize:13,color:"var(--text-secondary)",lineHeight:1.5}}>{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Categories Preview */}
+      <div style={{padding:"0 24px 60px",maxWidth:900,margin:"0 auto",width:"100%"}}>
+        <h2 style={{fontSize:24,fontWeight:800,marginBottom:20,textAlign:"center"}}>Challenge Categories</h2>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(180px, 1fr))",gap:8}}>
+          {Object.entries(CATEGORY_META).map(([cat, meta]) => {
+            const count = CHALLENGES.filter(c => c.category === cat).length;
+            const done = CHALLENGES.filter(c => c.category === cat && solved.has(c.flag)).length;
+            return (
+              <button key={cat} onClick={() => { setCatFilter(cat); setView("board"); }} className="card-hover" style={{background:"var(--bg-secondary)",border:"1px solid var(--border)",borderRadius:10,padding:"12px 14px",cursor:"pointer",textAlign:"left"}}>
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
+                  <span style={{fontSize:18}}>{meta.icon}</span>
+                  <span style={{fontSize:13,fontWeight:700,color:meta.color}}>{cat}</span>
+                </div>
+                <p style={{fontSize:11,color:"var(--text-secondary)",margin:0}}>{count} challenges · {done} solved</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <footer style={{padding:"24px",textAlign:"center",borderTop:"1px solid var(--border)",color:"var(--text-muted)",fontSize:12}}>
+        VulnLab CTF — Educational Security Training Lab — All challenges run client-side. No real systems harmed.<br/>
+        Built for learning. Inspired by DVWA, OWASP WebGoat, and HackTheBox.
+      </footer>
+    </div>
+  );
+
+  // ─── Board View ────────────────────────────────────────────────────────────
+  if (view === "board") return (
+    <div style={{minHeight:"100vh"}}>
+      <Header view={view} setView={setView} solved={solved} earnedPts={earnedPts} totalPts={totalPts} resetProgress={resetProgress} />
+      <div style={{padding:"20px 24px",maxWidth:1200,margin:"0 auto"}}>
+        {/* Search */}
+        <input placeholder="🔍 Search challenges..." value={search} onChange={e=>setSearch(e.target.value)} style={{...S.input,marginBottom:16,maxWidth:400}}/>
+
+        {/* Category Filters */}
+        <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:12}}>
+          {categories.map(cat => (
+            <button key={cat} onClick={() => setCatFilter(cat)} style={{
+              padding:"5px 12px",borderRadius:20,border:"1px solid",cursor:"pointer",fontSize:12,
+              borderColor:catFilter===cat?"var(--accent)":"var(--border)",
+              background:catFilter===cat?"var(--accent-dim)":"transparent",
+              color:catFilter===cat?"var(--accent)":"var(--text-secondary)",
+              fontWeight:catFilter===cat?700:400,
+            }}>{cat!=="All"&&(CATEGORY_META[cat]?.icon+" ")}{cat}{cat!=="All"&&` (${CHALLENGES.filter(c=>c.category===cat).length})`}</button>
+          ))}
+        </div>
+        <div style={{display:"flex",gap:6,marginBottom:24}}>
+          {["All","Beginner","Intermediate","Advanced"].map(d => (
+            <button key={d} onClick={()=>setDiffFilter(d)} style={{
+              padding:"4px 10px",borderRadius:16,border:"1px solid",fontSize:11,cursor:"pointer",
+              borderColor:diffFilter===d?(DIFF_COLORS[d]||"var(--accent)"):"var(--border)",
+              background:diffFilter===d?(DIFF_COLORS[d]||"var(--accent)")+"18":"transparent",
+              color:diffFilter===d?(DIFF_COLORS[d]||"var(--accent)"):"var(--text-secondary)",
+            }}>{d}</button>
+          ))}
+        </div>
+
+        {/* Grid */}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(280px, 1fr))",gap:10}}>
+          {filtered.map((c, i) => {
+            const done = solved.has(c.flag);
+            const meta = CATEGORY_META[c.category] || {};
+            return (
+              <button key={c.id} onClick={()=>openChallenge(c)} className="card-hover animate-in" style={{
+                background:done?"rgba(0,229,160,0.04)":"var(--bg-card)",
+                border:`1px solid ${done?"rgba(0,229,160,0.3)":"var(--border)"}`,
+                borderRadius:10,padding:14,cursor:"pointer",textAlign:"left",
+                position:"relative",animationDelay:`${i*0.03}s`,opacity:0,
+              }}>
+                {done&&<div style={{position:"absolute",top:8,right:8,fontSize:16}}>✅</div>}
+                <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:6}}>
+                  <span style={{fontSize:16}}>{meta.icon}</span>
+                  <span style={{fontSize:10,color:meta.color,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>{c.category}</span>
+                </div>
+                <h3 style={{margin:"0 0 6px",fontSize:14,fontWeight:700,color:done?"var(--accent)":"var(--text-primary)",lineHeight:1.3}}>{c.title}</h3>
+                <div style={{display:"flex",gap:6,alignItems:"center"}}>
+                  <span style={{fontSize:10,padding:"2px 7px",borderRadius:10,background:DIFF_COLORS[c.difficulty]+"20",color:DIFF_COLORS[c.difficulty],fontWeight:600}}>{c.difficulty}</span>
+                  <span style={{fontSize:12,color:"var(--accent)",fontWeight:700}}>{c.points} pts</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        {filtered.length===0&&<p style={{textAlign:"center",color:"var(--text-muted)",padding:40}}>No challenges match your filters.</p>}
+
+        {/* Stats */}
+        <div style={{marginTop:32,padding:20,background:"var(--bg-secondary)",borderRadius:12,border:"1px solid var(--border)"}}>
+          <h3 style={{margin:"0 0 16px",fontSize:15,fontWeight:700,color:"var(--accent)"}}>Category Progress</h3>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(200px, 1fr))",gap:10}}>
+            {Object.entries(CATEGORY_META).map(([cat, meta]) => {
+              const cc=CHALLENGES.filter(c=>c.category===cat);const cs=cc.filter(c=>solved.has(c.flag)).length;
+              return (<div key={cat} style={{display:"flex",alignItems:"center",gap:8}}>
+                <span>{meta.icon}</span>
+                <div style={{flex:1}}>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:3}}>
+                    <span style={{color:"var(--text-secondary)"}}>{cat}</span>
+                    <span style={{color:cs===cc.length?"var(--accent)":"var(--text-secondary)"}}>{cs}/{cc.length}</span>
+                  </div>
+                  <div style={{height:4,background:"var(--bg-tertiary)",borderRadius:2,overflow:"hidden"}}>
+                    <div style={{height:"100%",width:`${(cs/cc.length)*100}%`,background:meta.color,borderRadius:2,transition:"width 0.3s"}}/>
+                  </div>
+                </div>
+              </div>);
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // ─── Challenge View ────────────────────────────────────────────────────────
+  if (view === "challenge" && active) return (
+    <div style={{minHeight:"100vh"}}>
+      <Header view={view} setView={setView} solved={solved} earnedPts={earnedPts} totalPts={totalPts} goBoard={()=>setView("board")} resetProgress={resetProgress}/>
+      <div style={{padding:"20px 24px",maxWidth:800,margin:"0 auto"}} className="animate-in">
+        {/* Challenge Header */}
+        <div style={{marginBottom:20}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8,flexWrap:"wrap"}}>
+            <span style={{fontSize:22}}>{CATEGORY_META[active.category]?.icon}</span>
+            <span style={{fontSize:10,padding:"2px 10px",borderRadius:10,background:CATEGORY_META[active.category]?.color+"20",color:CATEGORY_META[active.category]?.color,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>{active.category}</span>
+            <span style={{fontSize:10,padding:"2px 10px",borderRadius:10,background:DIFF_COLORS[active.difficulty]+"20",color:DIFF_COLORS[active.difficulty],fontWeight:600}}>{active.difficulty}</span>
+            <span style={{fontSize:13,color:"var(--accent)",fontWeight:700}}>{active.points} pts</span>
+            {solved.has(active.flag)&&<span style={{fontSize:16}}>✅</span>}
+          </div>
+          <h2 style={{margin:"0 0 8px",fontSize:22,fontWeight:800}}>{active.title}</h2>
+          <p style={{margin:0,color:"var(--text-secondary)",lineHeight:1.6}}>{active.description}</p>
+        </div>
+
+        {/* Lab */}
+        <div style={{background:"var(--bg-secondary)",borderRadius:12,border:"1px solid var(--border)",padding:20,marginBottom:16}}>
+          <h3 style={{margin:"0 0 16px",fontSize:13,fontWeight:700,color:"var(--accent)",textTransform:"uppercase",letterSpacing:1.5}}>🧪 Interactive Lab</h3>
+          {LabComp&&<LabComp onFlag={onLabFlag}/>}
+        </div>
+
+        {/* Flag */}
+        <div style={{background:"var(--bg-secondary)",borderRadius:12,border:"1px solid var(--border)",padding:20,marginBottom:16}}>
+          <h3 style={{margin:"0 0 12px",fontSize:13,fontWeight:700,color:"var(--accent)"}}>🚩 Submit Flag</h3>
+          <Row><Inp placeholder="FLAG{...}" value={flagIn} onChange={e=>setFlagIn(e.target.value)} style={{flex:1,...S.mono}}/><Btn onClick={submitFlag}>Submit</Btn></Row>
+          {flagMsg&&<p style={{marginTop:8,fontSize:14,color:flagMsg.includes("Correct")?"var(--accent)":"var(--danger)",fontWeight:600}}>{flagMsg}</p>}
+        </div>
+
+        {/* Hint/Solution */}
+        <Row style={{marginBottom:16,gap:12}}>
+          <button onClick={()=>setShowHint(!showHint)} style={{flex:1,padding:"10px 16px",borderRadius:8,border:"1px solid var(--border)",background:showHint?"rgba(210,153,34,0.1)":"var(--bg-secondary)",color:showHint?"var(--warning)":"var(--text-secondary)",cursor:"pointer",fontSize:13,fontWeight:600}}>💡 {showHint?"Hide":"Show"} Hint</button>
+          <button onClick={()=>setShowSol(!showSol)} style={{flex:1,padding:"10px 16px",borderRadius:8,border:"1px solid var(--border)",background:showSol?"rgba(248,81,73,0.1)":"var(--bg-secondary)",color:showSol?"var(--danger)":"var(--text-secondary)",cursor:"pointer",fontSize:13,fontWeight:600}}>📖 {showSol?"Hide":"Show"} Solution</button>
+        </Row>
+        {showHint&&<div style={{background:"rgba(210,153,34,0.06)",border:"1px solid rgba(210,153,34,0.2)",borderRadius:12,padding:16,marginBottom:12}}><p style={{margin:0,color:"var(--warning)",lineHeight:1.6}}>💡 {active.hint}</p></div>}
+        {showSol&&<div style={{background:"rgba(248,81,73,0.06)",border:"1px solid rgba(248,81,73,0.2)",borderRadius:12,padding:16,marginBottom:12}}><p style={{margin:0,color:"var(--danger)",lineHeight:1.6}}>📖 {active.solution}</p><p style={{margin:"8px 0 0",...S.mono,color:"var(--accent)"}}>Flag: {active.flag}</p></div>}
+
+        {/* Nav */}
+        <ChallengeNav challenges={CHALLENGES} active={active} solved={solved} openChallenge={openChallenge}/>
+      </div>
+    </div>
+  );
+
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SUB-COMPONENTS
+// ═══════════════════════════════════════════════════════════════════════════════
+function Header({view, setView, solved, earnedPts, totalPts, goBoard, resetProgress}) {
+  return (
+    <div style={{background:"var(--bg-secondary)",borderBottom:"1px solid var(--border)",padding:"14px 24px",position:"sticky",top:0,zIndex:100,backdropFilter:"blur(12px)"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,maxWidth:1200,margin:"0 auto"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          {view==="challenge"&&<button onClick={goBoard} style={{background:"var(--bg-tertiary)",border:"1px solid var(--border)",color:"var(--text-secondary)",borderRadius:8,padding:"5px 10px",cursor:"pointer",fontSize:13}}>← Back</button>}
+          <button onClick={()=>setView("landing")} style={{background:"none",border:"none",cursor:"pointer",display:"flex",alignItems:"center",gap:8}}>
+            <span style={{color:"var(--accent)",fontSize:20}}>⚑</span>
+            <span style={{fontSize:18,fontWeight:800,color:"var(--text-primary)"}}>Vuln<span style={{color:"var(--accent)"}}>Lab</span></span>
+          </button>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:14}}>
+          <div style={{textAlign:"right"}}><div style={{fontSize:10,color:"var(--text-muted)",textTransform:"uppercase",letterSpacing:1}}>Score</div><div style={{fontSize:18,fontWeight:800,color:"var(--accent)"}}>{earnedPts}<span style={{fontSize:12,color:"var(--text-muted)"}}>/{totalPts}</span></div></div>
+          <div style={{textAlign:"right"}}><div style={{fontSize:10,color:"var(--text-muted)",textTransform:"uppercase",letterSpacing:1}}>Solved</div><div style={{fontSize:18,fontWeight:800,color:"var(--accent)"}}>{solved.size}<span style={{fontSize:12,color:"var(--text-muted)"}}>/{CHALLENGES.length}</span></div></div>
+          <button onClick={resetProgress} title="Reset Progress" style={{background:"none",border:"1px solid var(--border)",borderRadius:6,padding:"4px 8px",cursor:"pointer",color:"var(--text-muted)",fontSize:12}}>↺</button>
+        </div>
+      </div>
+      <div style={{marginTop:8,height:3,background:"var(--bg-tertiary)",borderRadius:2,overflow:"hidden",maxWidth:1200,margin:"8px auto 0"}}>
+        <div style={{height:"100%",width:`${(solved.size/CHALLENGES.length)*100}%`,background:"linear-gradient(90deg, var(--accent), #3fb950)",borderRadius:2,transition:"width 0.5s"}}/>
+      </div>
+    </div>
+  );
+}
+
+function ChallengeNav({challenges, active, solved, openChallenge}) {
+  const idx = challenges.findIndex(c => c.id === active.id);
+  const prev = idx > 0 ? challenges[idx - 1] : null;
+  const next = idx < challenges.length - 1 ? challenges[idx + 1] : null;
+  return (
+    <div style={{display:"flex",justifyContent:"space-between",marginTop:24,paddingTop:16,borderTop:"1px solid var(--border)"}}>
+      {prev ? <button onClick={()=>openChallenge(prev)} style={{...S.btnSec,fontSize:12}}>← {prev.title}</button> : <div/>}
+      {next ? <button onClick={()=>openChallenge(next)} style={{...S.btnSec,fontSize:12}}>{next.title} →</button> : <div/>}
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════════════════════
+class ErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(e) { return { error: e }; }
+  render() {
+    if (this.state.error) return (
+      <div style={{color:'#f85149',padding:32,fontFamily:'monospace',background:'#0d1117',minHeight:'100vh',whiteSpace:'pre-wrap'}}>
+        <h2>Render Error</h2>{String(this.state.error)}
+      </div>
+    );
+    return this.props.children;
+  }
+}
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<ErrorBoundary><App /></ErrorBoundary>);
+</script>
+</body>
+</html>
